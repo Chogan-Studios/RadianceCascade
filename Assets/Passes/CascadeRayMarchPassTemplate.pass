@@ -14,21 +14,10 @@
                     "ShaderInputName": "m_radianceOutput"
                 },
                 {
-                    "Name": "DepthInput",
+                    "Name": "WorldVoxels",
                     "SlotType": "Input",
                     "ScopeAttachmentUsage": "Shader",
-                    "ShaderInputName": "m_depthTexture",
-                    "ImageViewDesc": {
-                        "AspectFlags": [
-                            "Depth"
-                        ]
-                    }
-                },
-                {
-                    "Name": "SceneDiffuse",
-                    "SlotType": "Input",
-                    "ScopeAttachmentUsage": "Shader",
-                    "ShaderInputName": "m_sceneDiffuse"
+                    "ShaderInputName": "m_worldVoxels"
                 }
             ],
             "ImageAttachments": [],

@@ -16,7 +16,7 @@ namespace RadianceCascade
     {
         ComputePass::BuildInternal();
         AttachRadianceImage(*this, "Output", GetCascadeLevelFromPassName(*this));
-        ConnectToForwardPass(*this, "SceneDiffuse", "DiffuseOutput");
+        AttachWorldImages(*this);
     }
 
     bool CascadeRayMarchPass::IsEnabled() const

@@ -39,7 +39,7 @@ namespace RadianceCascade
             m_levels[i].m_spacing = spacing * static_cast<float>(1u << i);
             m_levels[i].m_intervalStart = i == 0 ? 0.0f : spacing * static_cast<float>(1u << (i - 1));
             m_levels[i].m_intervalEnd = spacing * static_cast<float>(1u << i);
-            m_levels[i].m_probeGridSize = i == 0 ? VolumeProbesXY : AZStd::max(VolumeProbesXY >> i, 1u) + 2;
+            m_levels[i].m_probeGridSize = i == 0 ? VolumeProbesXY : AZStd::max(VolumeProbesXY >> i, 1u) + 3;
         }
 
         // Enough bricks to reach the radius from anywhere within the middle one
@@ -123,7 +123,7 @@ namespace RadianceCascade
             }
             if (m_radianceImages[i]) continue;
 
-            const uint32_t probesZ = i == 0 ? VolumeProbesZ : AZStd::max(VolumeProbesZ >> i, 1u) + 2;
+            const uint32_t probesZ = i == 0 ? VolumeProbesZ : AZStd::max(VolumeProbesZ >> i, 1u) + 3;
             const uint32_t sliceSize = m_levels[i].m_probeGridSize * AZStd::min(BaseRayTile << i, MaxRayTile);
             const uint32_t sliceRows = (probesZ + AtlasSlicesPerRow - 1) / AtlasSlicesPerRow;
 
@@ -156,15 +156,18 @@ namespace RadianceCascade
 
         // Kept while the cascades are switched off, so that the cooked light is still there afterwards
         const char* worldNames[WorldImageCount] = {
-            "CascadeWorldPosX", "CascadeWorldNegX", "CascadeWorldPosY", "CascadeWorldNegY", "CascadeWorldPosZ", "CascadeWorldNegZ" };
+            "CascadeWorldPosX", "CascadeWorldNegX", "CascadeWorldPosY", "CascadeWorldNegY", "CascadeWorldPosZ", "CascadeWorldNegZ", "CascadeWorldVoxels" };
         for (uint32_t i = 0; i < WorldImageCount; ++i)
         {
             if (m_worldImages[i]) continue;
 
-            const uint32_t sizeXY = static_cast<uint32_t>(m_worldBricksXY) * VolumeProbesXY;
+            const bool isVoxels = i == WorldImageCount - 1;
+            const uint32_t scale = isVoxels ? VoxelsPerProbe : 1;
+            const uint32_t sizeXY = static_cast<uint32_t>(m_worldBricksXY) * VolumeProbesXY * scale;
             AZ::RPI::CreateAttachmentImageRequest req;
             req.m_imageDescriptor = AZ::RHI::ImageDescriptor::Create3D(
-                AZ::RHI::ImageBindFlags::ShaderReadWrite, sizeXY, sizeXY, WorldLayers * VolumeProbesZ, AZ::RHI::Format::R16G16B16A16_FLOAT);
+                AZ::RHI::ImageBindFlags::ShaderReadWrite, sizeXY, sizeXY, WorldLayers * VolumeProbesZ * scale,
+                isVoxels ? AZ::RHI::Format::R32_UINT : AZ::RHI::Format::R16G16B16A16_FLOAT);
             req.m_imageName = AZ::Name(worldNames[i]);
             req.m_isUniqueName = false;
             req.m_imagePool = pool;
@@ -273,9 +276,11 @@ namespace RadianceCascade
         auto levelName = [](const char* prefix, uint32_t level) { return AZStd::string::format("%s_C%u", prefix, level); };
 
         appendPass("CascadeWorldClearPassTemplate", "CascadeWorldClear", {});
+        appendPass("CascadeVoxelEmptyPassTemplate", "CascadeVoxelEmpty", { depth });
+        appendPass("CascadeVoxelWritePassTemplate", "CascadeVoxelWrite", { depth });
         for (uint32_t i = 0; i < m_cascadeCount; ++i)
         {
-            appendPass("CascadeRayMarchPassTemplate", levelName("CascadeRayMarch", i), { depth });
+            appendPass("CascadeRayMarchPassTemplate", levelName("CascadeRayMarch", i), {});
         }
 
         // CascadeMerge_C<i> merges cascade i+1 into cascade i, so start from the coarsest pair
@@ -415,6 +420,7 @@ namespace RadianceCascade
             for (size_t i = 0; i < 3; ++i) m_volumeProbe[i] = cameraProbe[i] + tile.m_offset[i];
             tile.m_updateTime = now;
             m_isTracing = true;
+            ++m_frameIndex;
             m_wasCameraTraced = &tile == &m_refreshTiles.front();
             if (m_wasCameraTraced)
             {

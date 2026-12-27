@@ -1,110 +1,118 @@
 #include <Atom/Features/SrgSemantics.azsli>
 #include "../Utils/CascadeLayout.azsli"
 #include "../Utils/Octahedral.azsli"
-#include "../Utils/ScreenSpace.azsli"
+#include "../Utils/WorldVoxels.azsli"
 
-// Traces one cascade against the depth buffer. Hits pick up the lit diffuse colour of the surface.
+// Traces one cascade through the voxels that remember the surfaces the camera has seen.
 
 ShaderResourceGroup PassSrg : SRG_PerPass
 {
     RWTexture2D<float4> m_radianceOutput;
-    Texture2D<float>    m_depthTexture;
-    Texture2DMS<float4> m_sceneDiffuse;
-    float4x4            m_viewProj;
+    Texture3D<uint>     m_worldVoxels;
     float3              m_volumeOrigin;
     float               m_probeSpacing;
-    float2              m_depthToView;
+    float3              m_windowMin;
     float               m_intervalStart;
+    float3              m_windowMax;
     float               m_intervalEnd;
+    uint3               m_worldSize;
     uint                m_cascadeLevel;
 }
 
-static const uint StepCount = 16;
-static const uint RefineCount = 5;
+static const float UnseenConfidence = 0.3;
 
-// How far a point is behind the visible surface at its pixel, in metres of view depth. Negative = in front.
-// Returns false if the point is off screen, where nothing is known about the scene.
-bool DepthBehindSurface(float3 worldPos, uint2 screenDims, out float behind, out uint2 pixel)
+// After this many unseen voxels, give up on the ray. The near cascades need to get through gaps such as the space under
+// a table. For the far ones it is mostly the inside of walls and the ground, which is slow to cross and finds nothing.
+static const uint MaxUnseenNear = 8;
+static const uint MaxUnseenFar = 2;
+static const uint FirstFarLevel = 3;
+
+// All rays of a thread group start at the same probe, so they share the check below
+groupshared uint g_inReach;
+
+// Finds out if the camera saw anything within reach of the probe. If not, such as deep inside a wall or under the ground,
+// no visible surface uses the probe.
+void CheckReach(uint index, float3 origin, uint level, float voxelSize)
 {
-    behind = 0.0;
-    pixel = uint2(0, 0);
-    float4 clipPos = mul(PassSrg::m_viewProj, float4(worldPos, 1.0));
-    if (clipPos.w <= 0.0) return false; // Behind the camera
-    float2 uv = NdcToUV(clipPos.xy / clipPos.w);
-    if (any(uv < 0.0) || any(uv >= 1.0)) return false;
-
-    pixel = uint2(uv * float2(screenDims));
-    float sceneDepth = PassSrg::m_depthTexture.Load(int3(pixel, 0));
-    behind = sceneDepth > 0.0
-        ? clipPos.w - PassSrg::m_depthToView.y / (sceneDepth + PassSrg::m_depthToView.x)
-        : -1000000.0; // Sky
-    return true;
+    int3 offset = (int3(index % 3, (index / 3) % 3, index / 9) - 1) * int(2u << level);
+    uint3 texel = VoxelTexel(int3(round(origin / voxelSize)) + offset, PassSrg::m_worldSize);
+    if (PassSrg::m_worldVoxels.Load(int4(texel, 0)) != VoxelUnseen) InterlockedOr(g_inReach, 1);
 }
 
 [numthreads(8, 8, 1)]
-void MainCS(uint3 threadId : SV_DispatchThreadID)
+void MainCS(uint3 threadId : SV_DispatchThreadID, uint groupIndex : SV_GroupIndex)
 {
     uint level = PassSrg::m_cascadeLevel;
     uint3 probe;
     uint2 ray;
-    if (!DecodeAtlasTexel(threadId.xy, level, probe, ray)) return;
+    bool isUsed = DecodeAtlasTexel(threadId.xy, level, probe, ray);
 
-    uint2 screenDims;
-    PassSrg::m_depthTexture.GetDimensions(screenDims.x, screenDims.y);
-
-    float3 probePos = ProbePosition(probe, level, PassSrg::m_probeSpacing, PassSrg::m_volumeOrigin);
+    float voxelSize = PassSrg::m_probeSpacing / float(VoxelsPerProbe);
+    float3 origin = ProbePosition(probe, level, PassSrg::m_probeSpacing, PassSrg::m_volumeOrigin);
     float3 rayDir = ProbeRayDirection(ray, RayTileSize(level));
 
-    // Each cascade only traces its own distance interval. The merge passes join them up.
-    float stepSize = (PassSrg::m_intervalEnd - PassSrg::m_intervalStart) / float(StepCount);
-    float previousDistance = PassSrg::m_intervalStart;
-    float behind;
-    uint2 pixel;
-    bool wasInFront = DepthBehindSurface(probePos + rayDir * previousDistance, screenDims, behind, pixel) && behind < 0.0;
-    bool allKnown = wasInFront;
-
-    float4 result = float4(0.0, 0.0, 0.0, 0.0);
-    bool hit = false;
-    for (uint i = 1; i <= StepCount && !hit; ++i)
+    // Skipping the probes that nothing uses also saves the merge passes a lot of work
+    if (groupIndex == 0) g_inReach = level < FirstFarLevel ? 0 : 1;
+    GroupMemoryBarrierWithGroupSync();
+    if (isUsed && level < FirstFarLevel && groupIndex < 27) CheckReach(groupIndex, origin, level, voxelSize);
+    GroupMemoryBarrierWithGroupSync();
+    if (!isUsed) return;
+    if (g_inReach == 0)
     {
-        float currentDistance = PassSrg::m_intervalStart + stepSize * float(i);
-        bool known = DepthBehindSurface(probePos + rayDir * currentDistance, screenDims, behind, pixel);
-
-        if (known && behind >= 0.0 && wasInFront)
-        {
-            // Narrow down the crossing. If the ray only passed behind something, the depth gap stays large.
-            float nearDistance = previousDistance;
-            float farDistance = currentDistance;
-            float gap = behind;
-            uint2 hitPixel = pixel;
-            for (uint j = 0; j < RefineCount; ++j)
-            {
-                float middle = 0.5 * (nearDistance + farDistance);
-                if (DepthBehindSurface(probePos + rayDir * middle, screenDims, behind, pixel) && behind >= 0.0)
-                {
-                    farDistance = middle;
-                    gap = behind;
-                    hitPixel = pixel;
-                }
-                else
-                {
-                    nearDistance = middle;
-                }
-            }
-
-            if (gap < stepSize * 0.25 + 0.02)
-            {
-                result = float4(max(PassSrg::m_sceneDiffuse.Load(int2(hitPixel), 0).rgb, 0.0), RayHit + farDistance);
-                hit = true;
-            }
-            behind = gap;
-        }
-
-        wasInFront = known && behind < 0.0;
-        allKnown = allKnown && wasInFront;
-        previousDistance = currentDistance;
+        PassSrg::m_radianceOutput[threadId.xy] = float4(0.0, 0.0, 0.0, 0.0);
+        return;
     }
 
-    if (!hit) result.a = allKnown ? 1.0 : 0.0;
+    // Walk from voxel to voxel. Each cascade only covers its own distances. The merge passes join them up.
+    float3 position = (origin + rayDir * PassSrg::m_intervalStart) / voxelSize;
+    int3 voxel = int3(floor(position + rayDir * 0.001)); // Probes sit on voxel corners, so start in the voxel ahead
+    int3 step = int3(sign(rayDir));
+    float3 perVoxel = 1.0 / max(abs(rayDir), 0.00001);
+    float3 next = (float3(voxel) + max(float3(step), 0.0) - position) * float3(step) * perVoxel;
+    next = max(next, 0.0) + float3(abs(rayDir) < 0.00001) * 1000000.0;
+    float travelled = 0.0;
+    float range = (PassSrg::m_intervalEnd - PassSrg::m_intervalStart) / voxelSize;
+    int3 windowMin = int3(round(PassSrg::m_windowMin / voxelSize));
+    int3 windowMax = int3(round(PassSrg::m_windowMax / voxelSize));
+
+    // Runs out: clear. Leaves the window: nothing is remembered there, so take it as open sky.
+    // Going through places the camera never saw makes the answer less certain.
+    float4 result = float4(0.0, 0.0, 0.0, 1.0);
+    int3 size = int3(PassSrg::m_worldSize * VoxelsPerProbe);
+    int3 texel = int3(VoxelTexel(voxel, PassSrg::m_worldSize)); // Follows along, because wrapping every step is slow
+    uint maxUnseen = level < FirstFarLevel ? MaxUnseenNear : MaxUnseenFar;
+    uint unseen = 0;
+    for (uint i = 0; i < 512 && travelled < range; ++i)
+    {
+        if (any(voxel < windowMin) || any(voxel >= windowMax)) break;
+
+        uint value = PassSrg::m_worldVoxels.Load(int4(texel, 0));
+        if (value == VoxelUnseen)
+        {
+            result.a = UnseenConfidence;
+            if (++unseen > maxUnseen)
+            {
+                result.a = 0.0;
+                break;
+            }
+        }
+        else if (value != VoxelEmpty)
+        {
+            // Behind a surface: the probe is inside something, so this ray says nothing
+            if (IsVoxelBackface(value, rayDir))
+            {
+                result = float4(0.0, 0.0, 0.0, 0.0);
+                break;
+            }
+            result = float4(UnpackVoxel(value), RayHit + PassSrg::m_intervalStart + travelled * voxelSize);
+            break;
+        }
+
+        travelled = min(next.x, min(next.y, next.z));
+        if (next.x <= next.y && next.x <= next.z) { voxel.x += step.x; texel.x += step.x; next.x += perVoxel.x; }
+        else if (next.y <= next.z) { voxel.y += step.y; texel.y += step.y; next.y += perVoxel.y; }
+        else { voxel.z += step.z; texel.z += step.z; next.z += perVoxel.z; }
+        texel += int3(texel < 0) * size - int3(texel >= size) * size;
+    }
     PassSrg::m_radianceOutput[threadId.xy] = result;
 }

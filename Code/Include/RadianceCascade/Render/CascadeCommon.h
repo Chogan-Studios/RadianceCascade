@@ -18,7 +18,8 @@ namespace RadianceCascade
     // The cooked light is kept in bricks the size of the volume: those around the camera, in 3 layers
     constexpr int32_t WorldLayers = 3;
     constexpr int32_t MaxWorldBricksXY = 7;
-    constexpr uint32_t WorldImageCount = 6; // One per axis direction
+    constexpr uint32_t WorldImageCount = 7; // Light for each axis direction, and the voxels that remember seen surfaces
+    constexpr uint32_t VoxelsPerProbe = 2; // Keep in sync with WorldVoxels.azsli
 
     struct CascadeLevel
     {

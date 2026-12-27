@@ -63,9 +63,10 @@ namespace RadianceCascade
         auto* fp = GetCascadeFeatureProcessor(pass);
         if (!fp) return;
 
-        const char* slots[WorldImageCount] = { "WorldPosX", "WorldNegX", "WorldPosY", "WorldNegY", "WorldPosZ", "WorldNegZ" };
+        const char* slots[WorldImageCount] = { "WorldPosX", "WorldNegX", "WorldPosY", "WorldNegY", "WorldPosZ", "WorldNegZ", "WorldVoxels" };
         for (uint32_t i = 0; i < WorldImageCount; ++i)
         {
+            if (!pass.FindAttachmentBinding(AZ::Name(slots[i]))) continue;
             if (auto image = fp->GetWorldImage(i))
             {
                 pass.AttachImageToSlot(AZ::Name(slots[i]), image);
@@ -151,6 +152,7 @@ namespace RadianceCascade
         const uint32_t worldBricks = static_cast<uint32_t>(fp->GetWorldBricksXY());
         SetIfDeclared(srg, "m_worldBricks", AZStd::array<uint32_t, 3>{ worldBricks, worldBricks, static_cast<uint32_t>(WorldLayers) });
         SetIfDeclared(srg, "m_worldSize", AZStd::array<uint32_t, 3>{ worldBricks * VolumeProbesXY, worldBricks * VolumeProbesXY, WorldLayers * VolumeProbesZ });
+        SetIfDeclared(srg, "m_frameIndex", fp->GetFrameIndex());
         SetIfDeclared(srg, "m_clearMask", fp->GetClearMask());
         SetIfDeclared(srg, "m_worldExtent", fp->GetWorldExtent());
         SetIfDeclared(srg, "m_windowMin", fp->GetWindowMin());

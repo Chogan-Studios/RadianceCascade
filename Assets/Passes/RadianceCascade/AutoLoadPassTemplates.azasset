@@ -21,6 +21,14 @@
                 "Path": "Passes/CascadeWorldClearPassTemplate.pass"
             },
             {
+                "Name": "CascadeVoxelEmptyPassTemplate",
+                "Path": "Passes/CascadeVoxelEmptyPassTemplate.pass"
+            },
+            {
+                "Name": "CascadeVoxelWritePassTemplate",
+                "Path": "Passes/CascadeVoxelWritePassTemplate.pass"
+            },
+            {
                 "Name": "CascadeCookPassTemplate",
                 "Path": "Passes/CascadeCookPassTemplate.pass"
             },

@@ -44,6 +44,7 @@ namespace RadianceCascade
         //! The volume being traced and cooked this frame. Not every frame has one.
         bool IsTracing() const { return m_isTracing; }
         AZ::Vector3 GetVolumeOrigin() const;
+        uint32_t GetFrameIndex() const { return m_frameIndex; } // Counts traced volumes
         AZStd::array<uint32_t, 3> GetVolumeTexel() const;
 
         //! The camera's own volume when it was last traced. The debug views show this one, from a copy of its cascade.
@@ -114,6 +115,7 @@ namespace RadianceCascade
         float m_worldSpacing = 0.0f;
         float m_tileRadius = 0.0f;
         bool m_wasCameraTraced = false;
+        uint32_t m_frameIndex = 0;
         bool m_isTracing = false;
         bool m_isClearing = false;
         bool m_wasCleared = false;

@@ -23,12 +23,13 @@ Tested with O3DE 26.10 on Windows (DX12), in the game launcher. Not tested yet i
 
 ### Known limits
 
-- Rays are traced against the screen, so a surface only bounces light once the camera has seen it.
+- Light only bounces off surfaces that the camera has seen, because the gem learns the scene from the screen.
 - Changes to lights that are off screen are only picked up once the camera has a good view of the area again.
 - Light bounces once. There are no reflections, and glowing (emissive) materials don't light their surroundings.
-- Faint darker bands can appear on walls after the camera moves.
-- The frame rate can drop a lot: tests at 1080p on an RTX 4070 Laptop GPU ranged from 24 to 83 FPS.
-- The stored light takes about 235 MB of video memory at the default radius and spacing.
+- Places that just came into view can stay dark for up to about a second, until they are refreshed.
+- Objects thinner than about 0.1 m are stored coarsely, so light near them is approximate.
+- Speed, measured at 1080p on an RTX 4070 Laptop GPU: about 237 FPS in the indoor test map (280 with radiance cascades off) and 160 to 180 FPS in the outdoor one. Frames that trace a volume take longer than the others.
+- The stored light and surfaces take about 390 MB of video memory at the default radius and spacing.
 - The component has no settings of its own yet. Use the console variables below.
 
 ---
@@ -89,6 +90,7 @@ Check view `10` first: if the checkerboard slides, the camera constants are wron
 - Each update traces a volume of 64x64x16 probes (16x16x4 m). The one centred on the camera is updated as the camera moves or turns. Overlapping ones around it refresh the rest of the radius, at most one per frame, and fade into each other.
 - C0 has 64 rays per probe. Every level up halves the probes per axis, doubles the ray length and has 4x the rays, up to 4096.
 - The result is cooked into a volume fixed to the world, so light stays when the camera looks away. It covers the radius sideways, and at least 4 m above and below the camera.
-- Rays are traced against the screen. A surface has to be seen once before its light can bounce, and changes to lights off screen are only picked up once the camera has about as good a view of them as before.
+- The lit surfaces that the camera sees are remembered in voxels of half the probe spacing, together with the direction they face. Rays are traced through these voxels, so the light doesn't depend on where the camera looks.
+- A surface has to be seen once before its light can bounce, and changes to it are only picked up while it is on screen.
 
 The passes need a pipeline with `DepthPrePass`, `OpaquePass` (containing `Forward`) and `PostProcessPass`, such as Atom's default main pipeline.

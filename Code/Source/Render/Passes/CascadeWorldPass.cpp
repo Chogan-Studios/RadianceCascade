@@ -30,7 +30,12 @@ namespace RadianceCascade
         else
         {
             AttachWorldImages(*this);
-            if (!m_isClearPass) AttachRadianceImage(*this, "Cascade0", 0);
+            if (FindAttachmentBinding(AZ::Name("Cascade0"))) AttachRadianceImage(*this, "Cascade0", 0);
+            if (FindAttachmentBinding(AZ::Name("SceneDiffuse")))
+            {
+                ConnectToForwardPass(*this, "SceneDiffuse", "DiffuseOutput");
+                ConnectToForwardPass(*this, "Normal", "NormalOutput");
+            }
         }
         ComputePass::BuildInternal();
     }
