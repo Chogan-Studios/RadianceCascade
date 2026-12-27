@@ -1,0 +1,52 @@
+#include <Atom/Features/SrgSemantics.azsli>
+#include <Atom/RPI/Math.azsli>
+#include "../Utils/ScreenSpace.azsli"
+#include "../Utils/WorldVoxels.azsli"
+
+// Writes the lit surfaces on screen into the voxels, from a quarter of the pixels at a time.
+
+ShaderResourceGroup PassSrg : SRG_PerPass
+{
+    RWTexture3D<uint>   m_worldVoxels;
+    Texture2D<float>    m_depthTexture;
+    Texture2DMS<float4> m_sceneDiffuse;
+    Texture2DMS<float4> m_normal;
+    float4x4            m_invViewProj;
+    float3              m_windowMin;
+    float               m_probeSpacing;
+    float3              m_windowMax;
+    uint                m_frameIndex;
+    uint3               m_worldSize;
+}
+
+[numthreads(8, 8, 1)]
+void MainCS(uint3 threadId : SV_DispatchThreadID)
+{
+    uint2 screenDims;
+    PassSrg::m_depthTexture.GetDimensions(screenDims.x, screenDims.y);
+    uint2 pixel = threadId.xy * 2 + uint2(PassSrg::m_frameIndex & 1, (PassSrg::m_frameIndex >> 1) & 1);
+    if (any(pixel >= screenDims)) return;
+
+    float depth = PassSrg::m_depthTexture.Load(int3(pixel, 0));
+    if (depth <= 0.0) return; // Sky
+
+    float3 worldPos = WorldPositionFromDepth(PassSrg::m_invViewProj, (float2(pixel) + 0.5) / float2(screenDims), depth);
+    float3 normal = DecodeNormalSignedOctahedron(PassSrg::m_normal.Load(int2(pixel), 0).rgb);
+
+    // Step into the surface, so that a wall on a voxel border always lands in the same voxel, and both sides of it in their own
+    float voxelSize = PassSrg::m_probeSpacing / float(VoxelsPerProbe);
+    float3 inside = worldPos - normal * voxelSize * 0.35;
+    if (any(inside < PassSrg::m_windowMin) || any(inside >= PassSrg::m_windowMax)) return;
+
+    uint3 texel = VoxelTexel(int3(floor(inside / voxelSize)), PassSrg::m_worldSize);
+    float3 light = max(PassSrg::m_sceneDiffuse.Load(int2(pixel), 0).rgb, 0.0);
+    uint stored = PassSrg::m_worldVoxels[texel];
+    uint face = VoxelFace(normal);
+    if (stored > VoxelEmpty)
+    {
+        // At an edge, several faces share the voxel. Stay with the first one, or the light would flicker.
+        if (StoredVoxelFace(stored) != face) return;
+        light = lerp(UnpackVoxel(stored), light, 0.1); // Averages the pixels that share the voxel
+    }
+    PassSrg::m_worldVoxels[texel] = PackVoxel(light, face);
+}

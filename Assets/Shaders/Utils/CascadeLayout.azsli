@@ -4,20 +4,21 @@
 //
 // Each update traces a volume of 64x64x16 cascade 0 probes with 64 rays each, centred on or near the camera.
 // Every level up doubles the probe spacing and the ray length, and has 4x the rays per probe (up to 4096).
-// Levels above 0 have one extra probe on each side, for interpolation at the borders.
+// The probes of every level sit on a lattice that is fixed to the world, so overlapping volumes share the same probes.
+// Levels above 0 have extra probes around the volume, for interpolation at its sides.
 
 static const uint3 VolumeProbes = uint3(64, 64, 16);
 static const uint SlicesPerRow = 4;
 static const uint BaseRayTile = 8;
 static const uint MaxRayTile = 64;
 
-// Alpha of a cascade texel. Below RayHit it is how much of the ray is known, from 0 (nothing: off screen or hidden)
+// Alpha of a cascade texel. Below RayHit it is how much of the ray is known, from 0 (nothing: it started inside something)
 // to 1 (followed all the way without hitting anything). A hit stores RayHit + its distance from the probe.
 static const float RayHit = 2.0;
 
 uint3 ProbeCount(uint level)
 {
-    return level == 0 ? VolumeProbes : max(VolumeProbes >> level, uint3(1, 1, 1)) + 2;
+    return level == 0 ? VolumeProbes : max(VolumeProbes >> level, uint3(1, 1, 1)) + 3;
 }
 
 float3 ProbeStride(uint level, float baseSpacing)
@@ -25,15 +26,17 @@ float3 ProbeStride(uint level, float baseSpacing)
     return float3(min(uint3(1, 1, 1) << level, VolumeProbes)) * baseSpacing;
 }
 
-// Position of probe (0, 0, 0) of a level relative to the volume's corner
-float3 FirstProbeOffset(uint level, float baseSpacing)
+// World position of a level's probe (0, 0, 0)
+float3 FirstProbePosition(uint level, float baseSpacing, float3 volumeOrigin)
 {
-    return ProbeStride(level, baseSpacing) * (level == 0 ? 0.5 : -0.5);
+    float3 stride = ProbeStride(level, baseSpacing);
+    float3 cell = floor(volumeOrigin / stride + 0.01) - (level == 0 ? 0.0 : 1.0);
+    return (cell + 0.5) * stride;
 }
 
 float3 ProbePosition(uint3 probe, uint level, float baseSpacing, float3 volumeOrigin)
 {
-    return volumeOrigin + FirstProbeOffset(level, baseSpacing) + float3(probe) * ProbeStride(level, baseSpacing);
+    return FirstProbePosition(level, baseSpacing, volumeOrigin) + float3(probe) * ProbeStride(level, baseSpacing);
 }
 
 // Each probe owns a square tile of this many rays per side

@@ -18,6 +18,10 @@ set(FILES
     Source/Components/RadianceCascadeComponentController.cpp
     Source/Components/RadianceCascadeComponentController.h
     Source/Render/CascadeFeatureProcessor.cpp
+    Source/Render/CascadeBakeTour.cpp
+    Source/Render/CascadeBakeTour.h
+    Source/Render/CascadeWorldBake.cpp
+    Source/Render/CascadeWorldBake.h
     Source/Render/Passes/CascadeRayMarchPass.cpp
     Source/Render/Passes/CascadeMergePass.cpp
     Source/Render/Passes/CascadeClearPass.cpp

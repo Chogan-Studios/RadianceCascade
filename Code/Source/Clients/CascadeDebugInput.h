@@ -27,6 +27,7 @@ namespace RadianceCascade
     //!   9       show the bounce light. Press again to go back
     //!   0       turn radiance cascades off and on
     //!   P       show or hide the ray data panel of views 1 to 8. Opens view 1 if none of them is shown
+    //!   B       bake the level: capture its surfaces, so that the light is there from the start
     //!   Esc     quit (game launcher only)
     class CascadeViewKeys final
         : public AzFramework::InputChannelEventListener

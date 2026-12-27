@@ -42,6 +42,12 @@
                     "SlotType": "InputOutput",
                     "ScopeAttachmentUsage": "Shader",
                     "ShaderInputName": "m_worldNegZ"
+                },
+                {
+                    "Name": "WorldVoxels",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_worldVoxels"
                 }
             ],
             "ImageAttachments": [],

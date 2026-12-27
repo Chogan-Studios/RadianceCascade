@@ -8,6 +8,7 @@ ShaderResourceGroup PassSrg : SRG_PerPass
 {
     RWTexture2D<float4> m_fineRadiance;
     Texture2D<float4>   m_coarseRadiance;
+    float3              m_volumeOrigin;
     float               m_probeSpacing;
     uint                m_cascadeLevel; // The fine one
 }
@@ -28,11 +29,11 @@ void MainCS(uint3 threadId : SV_DispatchThreadID)
     if (!DecodeAtlasTexel(threadId.xy, level, probe, ray)) return;
 
     float4 fine = PassSrg::m_fineRadiance[threadId.xy];
-    if (fine.a >= RayHit) return;
+    if (fine.a >= RayHit || fine.a <= 0.0) return; // Hit something, or started inside it
 
     uint coarseLevel = level + 1;
-    float3 volumePos = ProbePosition(probe, level, PassSrg::m_probeSpacing, float3(0.0, 0.0, 0.0));
-    float3 coarsePos = (volumePos - FirstProbeOffset(coarseLevel, PassSrg::m_probeSpacing)) / ProbeStride(coarseLevel, PassSrg::m_probeSpacing);
+    float3 finePos = ProbePosition(probe, level, PassSrg::m_probeSpacing, PassSrg::m_volumeOrigin);
+    float3 coarsePos = (finePos - FirstProbePosition(coarseLevel, PassSrg::m_probeSpacing, PassSrg::m_volumeOrigin)) / ProbeStride(coarseLevel, PassSrg::m_probeSpacing);
     uint3 baseProbe = min(uint3(max(coarsePos, 0.0)), ProbeCount(coarseLevel) - 2);
     float3 blend = saturate(coarsePos - float3(baseProbe));
 
@@ -54,7 +55,7 @@ void MainCS(uint3 threadId : SV_DispatchThreadID)
         total += cone * (weight / float(split * split));
     }
 
-    // If the ray was lost sight of here, finding nothing further out doesn't prove that it is dark
-    bool isKnown = fine.a > 0.0 || any(total.rgb > 0.0);
-    PassSrg::m_fineRadiance[threadId.xy] = isKnown ? float4(total.rgb, min(total.a, 1.0)) : float4(0.0, 0.0, 0.0, 0.0);
+    // Some of the 8 probes can be inside a wall. Leave the answer to the ones that know it.
+    if (total.a > 0.0) total /= max(total.a, 0.5);
+    PassSrg::m_fineRadiance[threadId.xy] = float4(total.rgb, saturate(total.a)) * fine.a;
 }

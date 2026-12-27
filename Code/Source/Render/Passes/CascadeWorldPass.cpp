@@ -12,11 +12,13 @@ namespace RadianceCascade
         : ComputePass(descriptor)
         , m_isClearPass(descriptor.m_passName == AZ::Name("CascadeWorldClear"))
         , m_isCopyPass(descriptor.m_passName == AZ::Name("CascadeDebugCopy"))
+        , m_isSweepPass(descriptor.m_passName == AZ::Name("CascadeVoxelEmpty"))
     {}
 
     bool CascadeWorldPass::IsEnabled() const
     {
         if (m_isCopyPass) return ComputePass::IsEnabled() && IsCopyingForDebug(*this);
+        if (m_isSweepPass) return ComputePass::IsEnabled() && GetSweepSize(*this)[0] > 0;
         return ComputePass::IsEnabled() && (m_isClearPass ? IsClearingWorld(*this) : IsTracing(*this));
     }
 
@@ -30,7 +32,12 @@ namespace RadianceCascade
         else
         {
             AttachWorldImages(*this);
-            if (!m_isClearPass) AttachRadianceImage(*this, "Cascade0", 0);
+            if (FindAttachmentBinding(AZ::Name("Cascade0"))) AttachRadianceImage(*this, "Cascade0", 0);
+            if (FindAttachmentBinding(AZ::Name("SceneDiffuse")))
+            {
+                ConnectToForwardPass(*this, "SceneDiffuse", "DiffuseOutput");
+                ConnectToForwardPass(*this, "Normal", "NormalOutput");
+            }
         }
         ComputePass::BuildInternal();
     }
@@ -38,6 +45,11 @@ namespace RadianceCascade
     void CascadeWorldPass::CompileResources(const AZ::RHI::FrameGraphCompileContext& context)
     {
         if (m_shaderResourceGroup) SetCascadeConstants(*this, *m_shaderResourceGroup);
+        if (m_isSweepPass)
+        {
+            const auto size = GetSweepSize(*this);
+            SetTargetThreadCounts(size[0], size[1], size[2]);
+        }
         ComputePass::CompileResources(context);
         if (m_isClearPass) OnWorldCleared(*this);
     }

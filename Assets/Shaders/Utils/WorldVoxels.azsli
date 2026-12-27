@@ -1,0 +1,52 @@
+#pragma once
+
+// The world volume also remembers the surfaces that the camera has seen, in voxels of half the probe spacing.
+// Rays are traced through these voxels, so what a probe sees doesn't depend on where the camera looks.
+
+static const uint VoxelsPerProbe = 2;
+
+static const uint VoxelUnseen = 0; // The camera never saw this place
+static const uint VoxelEmpty = 1;  // Seen, and nothing is there
+// Anything else is a surface: its lit colour (7 bits each), the axis it faces (3 bits) and a shared exponent (8 bits)
+
+// The axis a surface faces: +X, -X, +Y, -Y, +Z or -Z
+uint VoxelFace(float3 normal)
+{
+    float3 size = abs(normal);
+    uint axis = size.x >= size.y && size.x >= size.z ? 0 : (size.y >= size.z ? 1 : 2);
+    return axis * 2 + (normal[axis] < 0.0 ? 1 : 0);
+}
+
+uint StoredVoxelFace(uint voxel)
+{
+    return (voxel >> 21) & 7;
+}
+
+uint PackVoxel(float3 light, uint face)
+{
+    float largest = max(max(light.r, light.g), max(light.b, 0.000001));
+    int exponent = clamp(int(ceil(log2(largest))), -100, 100);
+    uint3 mantissa = uint3(saturate(light * exp2(-float(exponent))) * 127.0 + 0.5);
+    return mantissa.r | (mantissa.g << 7) | (mantissa.b << 14) | (face << 21) | (uint(exponent + 128) << 24);
+}
+
+float3 UnpackVoxel(uint voxel)
+{
+    float3 mantissa = float3(voxel & 127, (voxel >> 7) & 127, (voxel >> 14) & 127) / 127.0;
+    return mantissa * exp2(float(int(voxel >> 24) - 128));
+}
+
+// True if a ray going this way reaches the surface from behind
+bool IsVoxelBackface(uint voxel, float3 rayDir)
+{
+    uint face = StoredVoxelFace(voxel);
+    float along = rayDir[face >> 1];
+    return ((face & 1) != 0 ? -along : along) > 0.05;
+}
+
+// The volume wraps around, like a tiled texture
+uint3 VoxelTexel(int3 voxel, uint3 worldSize)
+{
+    int3 size = int3(worldSize * VoxelsPerProbe);
+    return uint3(((voxel % size) + size) % size);
+}

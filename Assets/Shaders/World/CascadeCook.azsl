@@ -4,7 +4,7 @@
 
 // Stores the light arriving at the traced probes in the world volume, where it stays when the camera looks away.
 // Each probe keeps six colours: the light a surface facing +X, -X, +Y, -Y, +Z or -Z would receive.
-// Alpha is how much of that direction the camera has seen, and the colour is multiplied by it.
+// Alpha is how much of that direction is known, and the colour is multiplied by it.
 
 ShaderResourceGroup PassSrg : SRG_PerPass
 {
@@ -23,23 +23,16 @@ ShaderResourceGroup PassSrg : SRG_PerPass
     float3              m_windowMax;
 }
 
-// Where the camera sees less of a direction than it did before, the stored light is the better answer.
-// Light is never derived from stored light, so it can't build up.
-float4 UpdateFace(float4 stored, float4 sum, float totalWeight, float feather)
+float4 UpdateFace(float4 stored, float4 sum, float totalWeight, float easing)
 {
     float known = sum.a / totalWeight;
-    if (known < 0.02) return stored;
+    if (known < 0.02) return float4(0.0, 0.0, 0.0, 0.0);
 
     // Average of the rays that are known, dimmed if there are too few to trust
     float3 light = sum.rgb / totalWeight / max(known, 0.35);
-    if (stored.a <= 0.0) return float4(light * known, known) * feather;
 
-    // Ease towards the new light so that updates don't pop, but quickly replace light that was based on little
-    float amount = known > stored.a
-        ? max(1.0 - 0.5 * stored.a / known, 0.5)
-        : 0.5 * smoothstep(0.8, 1.0, known / stored.a);
-    float newKnown = max(known * feather, stored.a);
-    return float4(lerp(stored.rgb / stored.a, light, amount * feather) * newKnown, newKnown);
+    if (stored.a > 0.0) light = lerp(stored.rgb / stored.a, light, easing);
+    return float4(light * known, known);
 }
 
 [numthreads(8, 8, 4)]
@@ -49,10 +42,6 @@ void MainCS(uint3 threadId : SV_DispatchThreadID)
 
     float3 probePos = ProbePosition(threadId, 0, PassSrg::m_probeSpacing, PassSrg::m_volumeOrigin);
     if (any(probePos < PassSrg::m_windowMin) || any(probePos > PassSrg::m_windowMax)) return;
-
-    // Updates overlap. Fade out towards the sides, so that none of them leaves an edge behind.
-    float3 toSide = min(float3(threadId) + 0.5, float3(VolumeProbes - threadId) - 0.5);
-    float feather = saturate(min(toSide.x, toSide.y) / 8.0) * saturate(toSide.z / 2.0);
 
     float4 posX = float4(0.0, 0.0, 0.0, 0.0);
     float4 negX = posX;
@@ -85,11 +74,16 @@ void MainCS(uint3 threadId : SV_DispatchThreadID)
         negWeight += toNeg;
     }
 
+    // Ease towards the new light so that updates don't pop. Slower at the sides of the volume, because the volume next to it
+    // is updated at another time and a change in the light would show as an edge.
+    float3 toSide = min(float3(threadId) + 0.5, float3(VolumeProbes) - float3(threadId) - 0.5) / float3(16.0, 16.0, 6.0);
+    float easing = lerp(0.05, 0.5, saturate(min(toSide.x, min(toSide.y, toSide.z))));
+
     uint3 texel = (PassSrg::m_volumeTexel + threadId) % PassSrg::m_worldSize;
-    PassSrg::m_worldPosX[texel] = UpdateFace(PassSrg::m_worldPosX[texel], posX, posWeight.x, feather);
-    PassSrg::m_worldNegX[texel] = UpdateFace(PassSrg::m_worldNegX[texel], negX, negWeight.x, feather);
-    PassSrg::m_worldPosY[texel] = UpdateFace(PassSrg::m_worldPosY[texel], posY, posWeight.y, feather);
-    PassSrg::m_worldNegY[texel] = UpdateFace(PassSrg::m_worldNegY[texel], negY, negWeight.y, feather);
-    PassSrg::m_worldPosZ[texel] = UpdateFace(PassSrg::m_worldPosZ[texel], posZ, posWeight.z, feather);
-    PassSrg::m_worldNegZ[texel] = UpdateFace(PassSrg::m_worldNegZ[texel], negZ, negWeight.z, feather);
+    PassSrg::m_worldPosX[texel] = UpdateFace(PassSrg::m_worldPosX[texel], posX, posWeight.x, easing);
+    PassSrg::m_worldNegX[texel] = UpdateFace(PassSrg::m_worldNegX[texel], negX, negWeight.x, easing);
+    PassSrg::m_worldPosY[texel] = UpdateFace(PassSrg::m_worldPosY[texel], posY, posWeight.y, easing);
+    PassSrg::m_worldNegY[texel] = UpdateFace(PassSrg::m_worldNegY[texel], negY, negWeight.y, easing);
+    PassSrg::m_worldPosZ[texel] = UpdateFace(PassSrg::m_worldPosZ[texel], posZ, posWeight.z, easing);
+    PassSrg::m_worldNegZ[texel] = UpdateFace(PassSrg::m_worldNegZ[texel], negZ, negWeight.z, easing);
 }

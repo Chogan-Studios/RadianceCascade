@@ -1,5 +1,6 @@
 #include <Atom/Features/SrgSemantics.azsli>
 #include "../Utils/CascadeLayout.azsli"
+#include "../Utils/WorldVoxels.azsli"
 
 // Empties the bricks of the world volume that now stand for a different part of the world.
 
@@ -11,6 +12,7 @@ ShaderResourceGroup PassSrg : SRG_PerPass
     RWTexture3D<float4> m_worldNegY;
     RWTexture3D<float4> m_worldPosZ;
     RWTexture3D<float4> m_worldNegZ;
+    RWTexture3D<uint>   m_worldVoxels;
     uint3               m_worldBricks;
     uint4               m_clearMask[2]; // One bit per brick
 }
@@ -30,4 +32,9 @@ void MainCS(uint3 threadId : SV_DispatchThreadID)
     PassSrg::m_worldNegY[threadId] = float4(0.0, 0.0, 0.0, 0.0);
     PassSrg::m_worldPosZ[threadId] = float4(0.0, 0.0, 0.0, 0.0);
     PassSrg::m_worldNegZ[threadId] = float4(0.0, 0.0, 0.0, 0.0);
+
+    for (uint i = 0; i < VoxelsPerProbe * VoxelsPerProbe * VoxelsPerProbe; ++i)
+    {
+        PassSrg::m_worldVoxels[threadId * VoxelsPerProbe + uint3(i & 1, (i >> 1) & 1, i >> 2)] = VoxelUnseen;
+    }
 }

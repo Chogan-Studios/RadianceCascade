@@ -3,7 +3,8 @@
 
 namespace RadianceCascade
 {
-    //! Writes to the volume that holds the cooked light: CascadeCook stores a brick's light in it, and
+    //! Writes to the volumes that remember the world: CascadeVoxelEmpty and CascadeVoxelWrite keep track of the surfaces
+    //! that the camera has seen, CascadeCook stores a brick's light in it, and
     //! CascadeWorldClear empties bricks that moved to another place in the world.
     //! CascadeDebugCopy keeps a copy of the camera's cascade for the debug views.
     class CascadeWorldPass final : public AZ::RPI::ComputePass
@@ -26,5 +27,6 @@ namespace RadianceCascade
     private:
         bool m_isClearPass = false;
         bool m_isCopyPass = false;
+        bool m_isSweepPass = false;
     };
 }

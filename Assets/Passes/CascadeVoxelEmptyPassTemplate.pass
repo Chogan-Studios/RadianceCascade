@@ -1,0 +1,41 @@
+{
+    "Type": "JsonSerialization",
+    "Version": 1,
+    "ClassName": "PassAsset",
+    "ClassData": {
+        "PassTemplate": {
+            "Name": "CascadeVoxelEmptyPassTemplate",
+            "PassClass": "CascadeWorldPass",
+            "Slots": [
+                {
+                    "Name": "WorldVoxels",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_worldVoxels"
+                },
+                {
+                    "Name": "DepthInput",
+                    "SlotType": "Input",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_depthTexture",
+                    "ImageViewDesc": {
+                        "AspectFlags": [
+                            "Depth"
+                        ]
+                    }
+                }
+            ],
+            "ImageAttachments": [],
+            "Connections": [],
+            "PassData": {
+                "$type": "ComputePassData",
+                "ShaderAsset": {
+                    "FilePath": "Shaders/World/CascadeVoxelEmpty.shader"
+                },
+                "ThreadCountX": 128,
+                "ThreadCountY": 128,
+                "ThreadCountZ": 32
+            }
+        }
+    }
+}
