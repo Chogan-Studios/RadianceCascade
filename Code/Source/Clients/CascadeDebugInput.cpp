@@ -12,7 +12,7 @@
 
 namespace RadianceCascade
 {
-    AZ_CVAR(bool, r_rc_debugKeys, true, nullptr, AZ::ConsoleFunctorFlags::Null, "Enables the debug keys: 1-8=C0-C7 rays, 9=Bounce light, 0=Cascades off/on, P=Ray data panel, `=Next map in r_rc_testMaps, Esc=Quit the game launcher");
+    AZ_CVAR(bool, r_rc_debugKeys, true, nullptr, AZ::ConsoleFunctorFlags::Null, "Enables the debug keys: 1-8=C0-C7 rays, 9=Bounce light, 0=Cascades off/on, P=Ray data panel, B=Bake the level, `=Next map in r_rc_testMaps, Esc=Quit the game launcher");
     AZ_CVAR(AZ::CVarFixedString, r_rc_testMaps, "RadianceCascadeIndoor,RadianceCascadeTest", nullptr, AZ::ConsoleFunctorFlags::Null, "Comma separated levels that the ` debug key steps through");
 
     void CascadeDebugInput::Connect()
@@ -70,6 +70,12 @@ namespace RadianceCascade
                 r_rc_debugView = 1;
                 if (r_rc_mode == 0) r_rc_mode = 1;
             }
+            return false;
+        }
+
+        if (pressed == Key::AlphanumericB)
+        {
+            if (auto* console = AZ::Interface<AZ::IConsole>::Get()) console->PerformCommand("r_rc_bake");
             return false;
         }
 

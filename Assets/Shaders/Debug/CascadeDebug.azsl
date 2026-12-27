@@ -22,6 +22,7 @@ ShaderResourceGroup PassSrg : SRG_PerPass
     uint                m_debugView;
     uint                m_cascadeCount;
     uint                m_showPanel;
+    uint                m_isCovered;
 }
 
 // Views 1-8 are cascades C0-C7. Keep in sync with CascadeCommon.h.
@@ -202,6 +203,14 @@ PSOutput MainPS(VSOutput IN)
 {
     PSOutput OUT;
     uint2 pixel = uint2(IN.m_position.xy);
+
+    // A bake jumps the camera around many times per second. Showing that would be dangerous for people with
+    // photosensitive epilepsy, so the screen stays plain until it is done.
+    if (PassSrg::m_isCovered != 0)
+    {
+        OUT.m_color = float4(0.1, 0.1, 0.1, 1.0);
+        return OUT;
+    }
 
     uint2 screenDims;
     PassSrg::m_depthTexture.GetDimensions(screenDims.x, screenDims.y);

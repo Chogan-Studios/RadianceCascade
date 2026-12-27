@@ -15,7 +15,7 @@ namespace RadianceCascade
 
     bool CascadeDebugPass::IsEnabled() const
     {
-        return FullscreenTrianglePass::IsEnabled() && r_rc_debugView > 0;
+        return FullscreenTrianglePass::IsEnabled() && (r_rc_debugView > 0 || IsScreenCovered(*this));
     }
 
     void CascadeDebugPass::BuildInternal()
@@ -28,5 +28,6 @@ namespace RadianceCascade
     {
         if (m_shaderResourceGroup) SetCascadeConstants(*this, *m_shaderResourceGroup);
         FullscreenTrianglePass::CompileResources(context);
+        if (m_shaderResourceGroup) OnScreenCovered(*this);
     }
 }

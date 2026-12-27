@@ -1,0 +1,13 @@
+{
+    "Amazon": {
+        "AssetProcessor": {
+            "Settings": {
+                "RC rcbake": {
+                    "glob": "*.rcbake",
+                    "params": "copy",
+                    "productAssetType": "{6B0E8C1D-52F4-4F0C-9C39-0E8A5B7D2F64}"
+                }
+            }
+        }
+    }
+}

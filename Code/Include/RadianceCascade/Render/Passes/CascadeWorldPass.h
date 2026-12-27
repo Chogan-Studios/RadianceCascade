@@ -27,5 +27,6 @@ namespace RadianceCascade
     private:
         bool m_isClearPass = false;
         bool m_isCopyPass = false;
+        bool m_isSweepPass = false;
     };
 }

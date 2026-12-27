@@ -10,7 +10,7 @@ namespace RadianceCascade
         AZ_CLASS_ALLOCATOR(CascadeDebugPass, AZ::SystemAllocator);
         static AZ::RPI::Ptr<CascadeDebugPass> Create(const AZ::RPI::PassDescriptor& descriptor);
 
-        //! Only runs while r_rc_debugView is set
+        //! Only runs while r_rc_debugView is set, or while a bake hides the scene
         bool IsEnabled() const override;
 
     protected:

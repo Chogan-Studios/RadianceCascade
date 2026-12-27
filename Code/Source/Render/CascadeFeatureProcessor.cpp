@@ -1,4 +1,6 @@
 #include <RadianceCascade/Render/CascadeFeatureProcessor.h>
+#include "CascadeBakeTour.h"
+#include "CascadeWorldBake.h"
 #include <Atom/RPI.Public/PipelinePassChanges.h>
 #include <Atom/RPI.Public/RenderPipeline.h>
 #include <Atom/RPI.Public/Scene.h>
@@ -7,8 +9,11 @@
 #include <Atom/RPI.Public/Pass/PassSystemInterface.h>
 #include <Atom/RPI.Public/Pass/PassFilter.h>
 #include <Atom/RPI.Reflect/Pass/PassRequest.h>
+#include <AzCore/Component/TickBus.h>
 #include <AzCore/Serialization/SerializeContext.h>
-#include <AzCore/std/sort.h>
+#include <AzCore/IO/Path/Path.h>
+#include <AzCore/std/algorithm.h>
+#include <AzFramework/API/ApplicationAPI.h>
 
 namespace RadianceCascade
 {
@@ -25,6 +30,25 @@ namespace RadianceCascade
             serialize->Class<CascadeFeatureProcessor, RadianceCascadeFeatureProcessorInterface>()->Version(1);
         }
     }
+
+    namespace
+    {
+        constexpr uint32_t CoverFrames = 30;
+        constexpr float FadeInSeconds = 0.4f;
+        constexpr uint32_t MaxUncoveredFrames = 300;
+
+        // The key and the console command have no scene to ask, so remember the one in use
+        CascadeFeatureProcessor* s_active = nullptr;
+
+        void r_rc_bake([[maybe_unused]] const AZ::ConsoleCommandContainer& arguments)
+        {
+            if (s_active) s_active->StartBake();
+        }
+        AZ_CONSOLEFREEFUNC(r_rc_bake, AZ::ConsoleFunctorFlags::Null, "Captures the surfaces of the current level, so that the light is there from the start. Moves the camera while it runs");
+    }
+
+    CascadeFeatureProcessor::CascadeFeatureProcessor() = default;
+    CascadeFeatureProcessor::~CascadeFeatureProcessor() = default;
 
     void CascadeFeatureProcessor::Activate()
     {
@@ -55,13 +79,14 @@ namespace RadianceCascade
         }
 
         const uint32_t cascadeCount = AZStd::clamp<uint32_t>(r_rc_cascadeCount, 1, MaxCascadeLevels);
-        const int32_t view = r_rc_debugView;
+        const int32_t view = m_isBaking ? 0 : static_cast<int32_t>(r_rc_debugView);
         const uint32_t debugCascade = view >= 1 && view <= static_cast<int32_t>(MaxCascadeLevels)
             ? AZStd::min(static_cast<uint32_t>(view - 1), cascadeCount - 1)
             : 0;
 
         const bool isSwitchedOn = r_rc_mode != 0;
         const bool changed = worldChanged || isSwitchedOn != m_isSwitchedOn || cascadeCount != m_cascadeCount || debugCascade != m_debugCascade;
+        if (changed) m_isTracing = false;
         m_isSwitchedOn = isSwitchedOn;
         m_cascadeCount = cascadeCount;
         m_debugCascade = debugCascade;
@@ -77,6 +102,7 @@ namespace RadianceCascade
     {
         if (m_isEnabled) return;
         m_isEnabled = true;
+        s_active = this;
         UpdateSettings();
         if (r_rc_mode == 1) m_probeGrid = AZStd::make_unique<ScreenSpaceProbeGrid>();
         AllocateResources();
@@ -89,6 +115,8 @@ namespace RadianceCascade
     {
         if (!m_isEnabled) return;
         m_isEnabled = false;
+        if (s_active == this) s_active = nullptr;
+        AbortBake();
         ReleaseResources();
         m_probeGrid.reset();
 
@@ -194,7 +222,19 @@ namespace RadianceCascade
             MarkPipelinesForRebuild();
         }
 
+        UpdateLevel();
         ScheduleUpdates();
+
+        if (m_isBaking && !m_isSwitchedOn) AbortBake();
+        if (m_isBaking)
+        {
+            // This can run on a worker thread that the main thread waits for, and only the main thread may move the camera
+            AZ::SystemTickBus::QueueFunction([]() { if (s_active && s_active->m_isBaking) s_active->UpdateBake(); });
+        }
+        else if (m_coverFrames > 0)
+        {
+            --m_coverFrames;
+        }
 
         if (!m_probeGrid) return;
         m_probeGrid->Update(AZ::Matrix4x4::CreateIdentity());
@@ -313,11 +353,6 @@ namespace RadianceCascade
         return { static_cast<int32_t>(brick.GetX()), static_cast<int32_t>(brick.GetY()), static_cast<int32_t>(brick.GetZ()) };
     }
 
-    namespace
-    {
-        int32_t Wrap(int32_t value, int32_t size) { return ((value % size) + size) % size; }
-    }
-
     uint32_t CascadeFeatureProcessor::SlotIndex(const Brick& brick) const
     {
         return Wrap(brick.m_x, m_worldBricksXY) + m_worldBricksXY * (Wrap(brick.m_y, m_worldBricksXY) + m_worldBricksXY * Wrap(brick.m_z, WorldLayers));
@@ -325,19 +360,255 @@ namespace RadianceCascade
 
     void CascadeFeatureProcessor::ResetWorld()
     {
+        const size_t slotCount = m_worldBricksXY * m_worldBricksXY * WorldLayers;
         m_worldSlots.clear();
-        m_worldSlots.resize(m_worldBricksXY * m_worldBricksXY * WorldLayers);
-        m_refreshTiles.clear();
-        m_tileRadius = 0.0f;
+        m_worldSlots.resize(slotCount);
+        m_updateTimes.clear();
+        m_updateTimes.resize(slotCount, -1.0);
+        m_isShifted.clear();
+        m_isShifted.resize(slotCount, 1);
+        m_sweep = {};
+        m_pendingUploads.clear();
         m_clearMask = {};
+        m_isFilling = true;
         m_isTracing = false;
         m_isClearing = false;
         m_wasCleared = false;
     }
 
+    // Loads what was baked for the level, when another one opens
+    void CascadeFeatureProcessor::UpdateLevel()
+    {
+        auto* levelSystem = AzFramework::LevelSystemLifecycleInterface::Get();
+        const char* currentLevel = levelSystem ? levelSystem->GetCurrentLevelName() : nullptr;
+        if (!currentLevel) currentLevel = "";
+        if (m_bake && m_levelName == currentLevel) return;
+
+        m_levelName = currentLevel;
+        AbortBake();
+        m_bake = AZStd::make_unique<CascadeWorldBake>();
+        ResetWorld();
+
+        AZStd::string name(AZ::IO::PathView(m_levelName).Stem().Native());
+        AZStd::to_lower(name.begin(), name.end());
+        if (name.empty() || !r_rc_useBake) return;
+
+        // Your own latest bake first, then the one that comes with the level
+        for (const AZStd::string& path : { AZStd::string::format("@user@/RadianceCascade/%s.rcbake", name.c_str()),
+                                           AZStd::string::format("@products@/levels/%s/%s.rcbake", name.c_str(), name.c_str()) })
+        {
+            if (!m_bake->Load(path, GetProbeSpacing())) continue;
+            AZ_Printf("RadianceCascade", "Loaded %zu baked bricks from %s", m_bake->GetBrickCount(), path.c_str());
+            return;
+        }
+        AZ_Printf("RadianceCascade", "%s has no bake. Light builds up as the camera sees it.", name.c_str());
+    }
+
+    void CascadeFeatureProcessor::StartBake()
+    {
+        if (!m_isEnabled || !m_isSwitchedOn || !m_bake || IsScreenCovered()) return;
+
+        AZ_Printf("RadianceCascade", "Bake started. The screen stays plain until it is done.");
+        r_rc_debugView = 0;
+        m_isBaking = true;
+        m_coverFrames = CoverFrames;
+        m_uncoveredFrames = 0;
+    }
+
+    void CascadeFeatureProcessor::AbortBake()
+    {
+        if (!m_isBaking) return;
+        AZ_Printf("RadianceCascade", "Bake stopped.");
+        m_isBaking = false;
+        m_coverFrames = CoverFrames;
+
+        // Puts the camera back, which has to happen on the main thread
+        AZ::SystemTickBus::QueueFunction([tour = m_bakeTour.release()]() { delete tour; });
+    }
+
+    void CascadeFeatureProcessor::UpdateBake()
+    {
+        // Never move the camera while the scene can be seen
+        if (!m_wasCovered)
+        {
+            if (++m_uncoveredFrames < MaxUncoveredFrames) return;
+            AZ_Error("RadianceCascade", false, "Bake refused: the screen can't be covered, and the moving camera would flash.");
+            AbortBake();
+            ResetWorld();
+            return;
+        }
+        m_wasCovered = false;
+        m_uncoveredFrames = 0;
+
+        if (!m_bakeTour)
+        {
+            if (m_coverFrames > 0) --m_coverFrames;
+            if (m_coverFrames > 0) return;
+            m_bakeTour = AZStd::make_unique<CascadeBakeTour>();
+            ResetWorld();
+            return;
+        }
+
+        auto pipeline = GetParentScene()->GetDefaultRenderPipeline();
+        const int32_t half = m_worldBricksXY / 2;
+        CascadeBakeTour::Window window;
+        window.m_firstBrick = { m_cameraBrick.m_x - half, m_cameraBrick.m_y - half, m_cameraBrick.m_z - WorldLayers / 2 };
+        window.m_bricksXY = m_worldBricksXY;
+        window.m_bricksZ = WorldLayers;
+        window.m_probeSpacing = GetProbeSpacing();
+
+        const auto state = m_bakeTour->Update(window, *pipeline);
+        if (state != CascadeBakeTour::State::Done && state != CascadeBakeTour::State::Failed) return;
+
+        if (state == CascadeBakeTour::State::Failed)
+        {
+            AZ_Error("RadianceCascade", false, "Bake failed: there is no camera to move, or the result could not be read back.");
+        }
+        else
+        {
+            AZStd::string name(AZ::IO::PathView(m_levelName).Stem().Native());
+            AZStd::to_lower(name.begin(), name.end());
+            const AZStd::string path = AZStd::string::format("@user@/RadianceCascade/%s.rcbake", name.c_str());
+            *m_bake = m_bakeTour->GetResult();
+            const bool isSaved = !name.empty() && m_bake->Save(path, GetProbeSpacing());
+            AZ_Error("RadianceCascade", isSaved, "Could not save the bake to %s", path.c_str());
+            if (isSaved) AZ_Printf("RadianceCascade", "Bake done: %zu bricks saved to %s", m_bake->GetBrickCount(), path.c_str());
+        }
+        m_bakeTour.reset();
+        m_isBaking = false;
+        m_coverFrames = CoverFrames; // Until the camera is back
+        ResetWorld(); // Start over from the result
+    }
+
+    void CascadeFeatureProcessor::UploadBrick(const Brick& brick)
+    {
+        AZStd::vector<uint32_t> voxels;
+        auto image = m_worldImages[WorldImageCount - 1];
+        if (!image || !m_bake->GetBrick(brick.m_x, brick.m_y, brick.m_z, voxels)) return;
+
+        constexpr uint32_t sizeXY = CascadeWorldBake::BrickSizeXY;
+        constexpr uint32_t sizeZ = CascadeWorldBake::BrickSizeZ;
+        AZ::RHI::ImageUpdateRequest request;
+        request.m_image = image->GetRHIImage();
+        request.m_sourceSubresourceLayout.Init(
+            image->GetRHIImage()->GetDeviceMask(), AZ::RHI::GetImageSubresourceLayout(AZ::RHI::Size(sizeXY, sizeXY, 1), AZ::RHI::Format::R32_UINT));
+
+        // One slice at a time. The DX12 backend only reserves staging memory for a single slice.
+        for (uint32_t z = 0; z < sizeZ; ++z)
+        {
+            request.m_imageSubresourcePixelOffset = AZ::RHI::Origin(
+                Wrap(brick.m_x, m_worldBricksXY) * sizeXY, Wrap(brick.m_y, m_worldBricksXY) * sizeXY, Wrap(brick.m_z, WorldLayers) * sizeZ + z);
+            request.m_sourceData = voxels.data() + size_t(z) * sizeXY * sizeXY;
+            image->UpdateImageContents(request);
+        }
+    }
+
+    bool CascadeFeatureProcessor::IsWorking(Work work, uint32_t level) const
+    {
+        if (!m_isTracing) return false;
+        if (m_bakeTour) return work == Work::Voxels;
+
+        // Keeps the cost of the 4 frames about even. Merging starts at the coarsest cascade.
+        uint32_t stage = 0;
+        switch (work)
+        {
+        case Work::Voxels: stage = 0; break;
+        case Work::RayMarch: stage = level >= 2 ? 0 : 1; break;
+        case Work::Merge: stage = level >= 2 ? 1 : 3 - level; break;
+        case Work::Cook: stage = 3; break;
+        case Work::DebugCopy:
+            if (!m_wasCameraTraced) return false;
+            stage = 3;
+            break;
+        }
+        return m_stageCount == 1 || stage == m_stage;
+    }
+
+    void CascadeFeatureProcessor::Trace(const AZStd::array<int32_t, 3>& firstProbe, bool isCamera)
+    {
+        m_volumeProbe = firstProbe;
+        m_isTracing = true;
+        m_wasCameraTraced = isCamera;
+        m_stage = 0;
+        m_stageCount = r_rc_spreadUpdates && !m_isFilling ? 4 : 1;
+        ++m_frameIndex;
+        if (isCamera) m_cameraVolumeProbe = firstProbe;
+    }
+
+    // Goes through every brick in the window. The ones near the camera take turns with the rest, so that both keep moving.
+    bool CascadeFeatureProcessor::PickBrick(const AZ::Vector3& position, double now)
+    {
+        const AZ::Vector3 size = GetBrickSize();
+        const float radius = GetRefreshRadius();
+        uint32_t oldest[2] = { UINT32_MAX, UINT32_MAX }; // Near, far
+        float oldestDistance[2] = {};
+        bool isAnyNew = false;
+        for (uint32_t i = 0; i < m_worldSlots.size(); ++i)
+        {
+            const Brick& brick = m_worldSlots[i];
+            const AZ::Vector3 first = AZ::Vector3(float(brick.m_x), float(brick.m_y), float(brick.m_z)) * size;
+            const float distance = position.GetDistance(position.GetClamp(first, first + size));
+            const double time = m_updateTimes[i];
+            const int32_t group = distance <= radius ? 0 : 1;
+            isAnyNew |= time < 0.0;
+            if (time >= 0.0 && now - time < r_rc_refreshInterval) continue;
+
+            const uint32_t best = oldest[group];
+            if (best == UINT32_MAX || time < m_updateTimes[best] || (time == m_updateTimes[best] && distance < oldestDistance[group]))
+            {
+                oldest[group] = i;
+                oldestDistance[group] = distance;
+            }
+        }
+        if (!isAnyNew) m_isFilling = false;
+
+        m_isFarTurn = !m_isFarTurn;
+        uint32_t picked = oldest[m_isFarTurn && !m_isFilling ? 1 : 0];
+        if (picked == UINT32_MAX) picked = oldest[0] != UINT32_MAX ? oldest[0] : oldest[1];
+        if (picked == UINT32_MAX) return false;
+
+        m_updateTimes[picked] = now;
+        const Brick& brick = m_worldSlots[picked];
+
+        // Every other time, half a brick aside, so that no place is always at the side of a volume
+        m_isShifted[picked] = !m_isShifted[picked];
+        const int32_t shiftXY = m_isShifted[picked] ? int32_t(VolumeProbesXY / 2) : 0;
+        const int32_t shiftZ = m_isShifted[picked] ? int32_t(VolumeProbesZ / 2) : 0;
+        Trace({ brick.m_x * int32_t(VolumeProbesXY) + shiftXY, brick.m_y * int32_t(VolumeProbesXY) + shiftXY,
+                brick.m_z * int32_t(VolumeProbesZ) + shiftZ }, false);
+        return true;
+    }
+
+    // Light is only right if the empty space around it is known, so this runs ahead of the updates: everything at once
+    // when starting over, then one row of bricks per frame.
+    void CascadeFeatureProcessor::ScheduleSweep(bool isWholeWindow)
+    {
+        const int32_t half = m_worldBricksXY / 2;
+        m_sweep.m_firstBrick = { m_cameraBrick.m_x - half, m_cameraBrick.m_y - half, m_cameraBrick.m_z - WorldLayers / 2 };
+        m_sweep.m_bricks = { uint32_t(m_worldBricksXY), uint32_t(m_worldBricksXY), uint32_t(WorldLayers) };
+        if (isWholeWindow) return;
+
+        m_sweepRow = (m_sweepRow + 1) % (m_worldBricksXY * WorldLayers);
+        m_sweep.m_firstBrick[1] += int32_t(m_sweepRow) % m_worldBricksXY;
+        m_sweep.m_firstBrick[2] += int32_t(m_sweepRow) / m_worldBricksXY;
+        m_sweep.m_bricks[1] = 1;
+        m_sweep.m_bricks[2] = 1;
+    }
+
+    AZ::Vector3 CascadeFeatureProcessor::GetSweepOrigin() const
+    {
+        return AZ::Vector3(float(m_sweep.m_firstBrick[0]), float(m_sweep.m_firstBrick[1]), float(m_sweep.m_firstBrick[2])) * GetBrickSize();
+    }
+
+    AZStd::array<uint32_t, 3> CascadeFeatureProcessor::GetSweepSize() const
+    {
+        return { m_sweep.m_bricks[0] * VolumeProbesXY * VoxelsPerProbe, m_sweep.m_bricks[1] * VolumeProbesXY * VoxelsPerProbe,
+                 m_sweep.m_bricks[2] * VolumeProbesZ * VoxelsPerProbe };
+    }
+
     void CascadeFeatureProcessor::ScheduleUpdates()
     {
-        m_isTracing = false;
+        m_sweep = {};
         if (m_wasCleared)
         {
             m_clearMask = {};
@@ -348,15 +619,24 @@ namespace RadianceCascade
         auto* scene = GetParentScene();
         auto pipeline = scene ? scene->GetDefaultRenderPipeline() : nullptr;
         auto view = pipeline ? pipeline->GetDefaultView() : nullptr;
-        if (!m_isSwitchedOn || !view || m_worldSlots.empty()) return;
+        if (!m_isSwitchedOn || !view || m_worldSlots.empty())
+        {
+            m_isTracing = false;
+            return;
+        }
 
         const AZ::Transform camera = view->GetCameraTransform();
         const AZ::Vector3 position = camera.GetTranslation();
         const AZ::Vector3 forward = camera.GetBasisY();
         const double now = AZStd::chrono::duration<double>(AZStd::chrono::steady_clock::now() - m_startTime).count();
 
-        // Hand slots that fell out of the window to the bricks that came into it
-        m_cameraBrick = BrickAt(position);
+        // Long frames, such as while a level loads, must not skip the fade
+        const float elapsed = AZStd::min(static_cast<float>(now - m_lastTime), 0.05f);
+        m_lastTime = now;
+        m_shownAmount = m_isFilling ? 0.0f : AZStd::min(m_shownAmount + elapsed / FadeInSeconds, 1.0f);
+
+        // Hand slots that fell out of the window to the bricks that came into it. A bake keeps the window in place.
+        m_cameraBrick = BrickAt(m_bakeTour ? m_bakeTour->GetStart() : position);
         const int32_t half = m_worldBricksXY / 2;
         for (int32_t z = -(WorldLayers / 2); z <= WorldLayers / 2; ++z)
         {
@@ -368,88 +648,79 @@ namespace RadianceCascade
                     const uint32_t index = SlotIndex(brick);
                     if (m_worldSlots[index] == brick) continue;
                     m_worldSlots[index] = brick;
+                    m_updateTimes[index] = -1.0;
+                    m_isShifted[index] = 1;
                     m_clearMask[index / 32] |= 1u << (index % 32);
                     m_isClearing = true;
+                    if (!m_bakeTour && m_bake && m_bake->HasBrick(brick.m_x, brick.m_y, brick.m_z)) m_pendingUploads.push_back(brick);
                 }
             }
         }
 
-        // The volumes overlap by a quarter and fade out at the sides, see CascadeCook.azsl
-        const float spacing = GetProbeSpacing();
-        const float radius = GetRefreshRadius();
-        if (m_refreshTiles.empty() || radius != m_tileRadius)
+        // Bring in the baked surfaces once the slots are empty. All at once for a new level, and one per frame while moving.
+        if (!m_isClearing && !m_pendingUploads.empty())
         {
-            constexpr int32_t stepXY = VolumeProbesXY * 3 / 4;
-            constexpr int32_t stepZ = VolumeProbesZ * 3 / 4;
-            const int32_t reach = static_cast<int32_t>(AZStd::ceil(radius / (stepXY * spacing)));
-            m_tileRadius = radius;
-            m_refreshTiles.clear();
-            m_refreshTiles.push_back({ { 0, 0, 0 } });
-            for (int32_t z = -1; z <= 1; ++z)
+            const size_t count = m_isFilling ? m_pendingUploads.size() : 1;
+            for (size_t i = 0; i < count; ++i)
             {
-                for (int32_t y = -reach; y <= reach; ++y)
-                {
-                    for (int32_t x = -reach; x <= reach; ++x)
-                    {
-                        const float nearestX = AZStd::max(AZStd::abs(x) * stepXY - int32_t(VolumeProbesXY / 2), 0) * spacing;
-                        const float nearestY = AZStd::max(AZStd::abs(y) * stepXY - int32_t(VolumeProbesXY / 2), 0) * spacing;
-                        const bool isCamera = x == 0 && y == 0 && z == 0;
-                        if (isCamera || nearestX * nearestX + nearestY * nearestY > radius * radius) continue;
-                        m_refreshTiles.push_back({ { x * stepXY, y * stepXY, z * stepZ } });
-                    }
-                }
+                const Brick brick = m_pendingUploads.back();
+                m_pendingUploads.pop_back();
+                if (m_worldSlots[SlotIndex(brick)] == brick) UploadBrick(brick);
             }
-
-            // Start with the closest ones
-            auto distance = [](const RefreshTile& tile)
-            {
-                return tile.m_offset[0] * tile.m_offset[0] + tile.m_offset[1] * tile.m_offset[1] + tile.m_offset[2] * tile.m_offset[2];
-            };
-            AZStd::sort(m_refreshTiles.begin(), m_refreshTiles.end(),
-                [&](const RefreshTile& a, const RefreshTile& b) { return distance(a) < distance(b); });
         }
+        if (m_isFilling && (m_isClearing || !m_pendingUploads.empty()))
+        {
+            m_isTracing = false;
+            return;
+        }
+
+        // Nothing was traced since starting over
+        const bool isFirst = m_isFilling && AZStd::all_of(m_updateTimes.begin(), m_updateTimes.end(), [](double time) { return time < 0.0; });
+
+        // A bake knows the empty space already. While a level is still loading, the camera could see through walls that
+        // are not there yet, and that would erase the baked surfaces behind them.
+        const bool isBakeEnough = m_isFilling && m_bake && m_bake->GetBrickCount() > 0;
+        if (!m_bakeTour && !isBakeEnough) ScheduleSweep(isFirst);
 
         // The camera's volume moves in steps of 4 probes, so that most cascades keep their probes in place
+        const float spacing = GetProbeSpacing();
         auto centerProbe = [&](float coordinate) { return static_cast<int32_t>(AZStd::round(coordinate / (spacing * 4.0f))) * 4; };
         const AZStd::array<int32_t, 3> cameraProbe = {
             centerProbe(position.GetX()) - int32_t(VolumeProbesXY / 2),
             centerProbe(position.GetY()) - int32_t(VolumeProbesXY / 2),
             centerProbe(position.GetZ()) - int32_t(VolumeProbesZ / 2) };
-        auto trace = [&](RefreshTile& tile)
+
+        if (m_bakeTour)
         {
-            for (size_t i = 0; i < 3; ++i) m_volumeProbe[i] = cameraProbe[i] + tile.m_offset[i];
-            tile.m_updateTime = now;
-            m_isTracing = true;
-            ++m_frameIndex;
-            m_wasCameraTraced = &tile == &m_refreshTiles.front();
-            if (m_wasCameraTraced)
-            {
-                m_lastCamera = camera;
-                m_cameraVolumeProbe = m_volumeProbe;
-            }
-        };
+            ScheduleSweep(m_bakeTour->IsLookingAround());
+            Trace(cameraProbe, true);
+
+            return;
+        }
+
+        // Finish the current volume first
+        if (m_isTracing && m_stage + 1 < m_stageCount)
+        {
+            ++m_stage;
+            return;
+        }
+        m_isTracing = false;
 
         // The ray and grid views show the camera's volume, so keep that one up to date
         const int32_t debugView = r_rc_debugView;
         const bool isShown = (debugView >= 1 && debugView <= static_cast<int32_t>(MaxCascadeLevels)) || debugView == 10;
 
-        // The camera's volume goes first when the camera moves or turns, but at most every other frame
+        // The camera's volume goes first when the camera moves or turns, but at most every other time
         const bool hasMoved = !position.IsClose(m_lastCamera.GetTranslation(), 0.25f) || forward.Dot(m_lastCamera.GetBasisY()) < 0.99f;
-        if ((isShown || hasMoved) && !m_wasCameraTraced)
+        if ((isShown || hasMoved) && !m_wasCameraTraced && !m_isFilling)
         {
-            trace(m_refreshTiles.front());
+            m_lastCamera = camera;
+            Trace(cameraProbe, true);
             return;
         }
 
-        // Then refresh everything in the radius, one volume per frame, starting with the oldest
         m_wasCameraTraced = false;
-        RefreshTile* oldest = nullptr;
-        for (RefreshTile& tile : m_refreshTiles)
-        {
-            if (tile.m_updateTime >= 0.0 && now - tile.m_updateTime < r_rc_refreshInterval) continue;
-            if (!oldest || tile.m_updateTime < oldest->m_updateTime) oldest = &tile;
-        }
-        if (oldest) trace(*oldest);
+        PickBrick(position, now);
     }
 
     AZ::Vector3 CascadeFeatureProcessor::GetVolumeOrigin() const
@@ -482,9 +753,16 @@ namespace RadianceCascade
 
     AZ::Vector3 CascadeFeatureProcessor::GetWindowMax() const { return GetWindowMin() + GetWorldExtent(); }
 
+    float CascadeFeatureProcessor::GetShownRadius() const
+    {
+        // The camera can be anywhere in the middle brick
+        return GetBrickSize().GetX() * float(AZStd::max(m_worldBricksXY / 2, 1));
+    }
+
     float CascadeFeatureProcessor::GetRefreshRadius() const
     {
         const float largest = GetBrickSize().GetX() * float(MaxWorldBricksXY / 2);
+        if (m_isBaking) return largest;
         return AZStd::clamp(static_cast<float>(r_rc_refreshRadius), 1.0f, largest);
     }
 

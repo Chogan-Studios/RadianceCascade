@@ -104,13 +104,39 @@ namespace RadianceCascade
     bool IsCopyingForDebug(const AZ::RPI::Pass& pass)
     {
         auto* fp = GetCascadeFeatureProcessor(pass);
-        return fp && r_rc_debugView > 0 && fp->IsTracingCamera();
+        return fp && r_rc_debugView > 0 && fp->IsWorking(CascadeFeatureProcessor::Work::DebugCopy, 0);
     }
 
     bool IsTracing(const AZ::RPI::Pass& pass)
     {
         auto* fp = GetCascadeFeatureProcessor(pass);
-        return fp && fp->IsTracing();
+        if (!fp) return false;
+
+        using Work = CascadeFeatureProcessor::Work;
+        const auto name = pass.GetName().GetStringView();
+        const Work work = name.starts_with("CascadeVoxel") ? Work::Voxels
+            : name.starts_with("CascadeRayMarch") ? Work::RayMarch
+            : name.starts_with("CascadeMerge") ? Work::Merge
+            : Work::Cook;
+        return fp->IsWorking(work, GetCascadeLevelFromPassName(pass));
+    }
+
+    AZStd::array<uint32_t, 3> GetSweepSize(const AZ::RPI::Pass& pass)
+    {
+        auto* fp = GetCascadeFeatureProcessor(pass);
+        return fp ? fp->GetSweepSize() : AZStd::array<uint32_t, 3>{};
+    }
+
+    bool IsScreenCovered(const AZ::RPI::Pass& pass)
+    {
+        auto* fp = GetCascadeFeatureProcessor(pass);
+        return fp && fp->IsScreenCovered();
+    }
+
+    void OnScreenCovered(const AZ::RPI::Pass& pass)
+    {
+        auto* fp = GetCascadeFeatureProcessor(pass);
+        if (fp && fp->IsScreenCovered()) fp->OnScreenCovered();
     }
 
     bool IsClearingWorld(const AZ::RPI::Pass& pass)
@@ -152,13 +178,15 @@ namespace RadianceCascade
         const uint32_t worldBricks = static_cast<uint32_t>(fp->GetWorldBricksXY());
         SetIfDeclared(srg, "m_worldBricks", AZStd::array<uint32_t, 3>{ worldBricks, worldBricks, static_cast<uint32_t>(WorldLayers) });
         SetIfDeclared(srg, "m_worldSize", AZStd::array<uint32_t, 3>{ worldBricks * VolumeProbesXY, worldBricks * VolumeProbesXY, WorldLayers * VolumeProbesZ });
+        SetIfDeclared(srg, "m_sweepOrigin", fp->GetSweepOrigin());
+        SetIfDeclared(srg, "m_sweepSize", fp->GetSweepSize());
         SetIfDeclared(srg, "m_frameIndex", fp->GetFrameIndex());
         SetIfDeclared(srg, "m_clearMask", fp->GetClearMask());
         SetIfDeclared(srg, "m_worldExtent", fp->GetWorldExtent());
         SetIfDeclared(srg, "m_windowMin", fp->GetWindowMin());
         SetIfDeclared(srg, "m_windowMax", fp->GetWindowMax());
-        SetIfDeclared(srg, "m_radius", fp->GetRefreshRadius());
-        SetIfDeclared(srg, "m_intensity", AZStd::max(static_cast<float>(r_rc_bounceIntensity), 0.0f));
+        SetIfDeclared(srg, "m_radius", fp->GetShownRadius());
+        SetIfDeclared(srg, "m_intensity", AZStd::max(static_cast<float>(r_rc_bounceIntensity), 0.0f) * fp->GetShownAmount());
 
         const uint32_t levelIndex = azrtti_istypeof<CascadeDebugPass>(&pass) ? fp->GetDebugCascade() : GetCascadeLevelFromPassName(pass);
         const CascadeLevel& level = fp->GetLevel(levelIndex);
@@ -167,6 +195,7 @@ namespace RadianceCascade
         SetIfDeclared(srg, "m_intervalEnd", level.m_intervalEnd);
         SetIfDeclared(srg, "m_cascadeCount", fp->GetCascadeCount());
         SetIfDeclared(srg, "m_showPanel", static_cast<uint32_t>(r_rc_debugPanel ? 1 : 0));
+        SetIfDeclared(srg, "m_isCovered", static_cast<uint32_t>(fp->IsScreenCovered() ? 1 : 0));
         SetIfDeclared(srg, "m_debugView", aznumeric_cast<uint32_t>(AZStd::max<int32_t>(r_rc_debugView, 0)));
     }
 }

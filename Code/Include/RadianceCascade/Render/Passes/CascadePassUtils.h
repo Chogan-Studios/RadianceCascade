@@ -23,6 +23,11 @@ namespace RadianceCascade
 
     //! Whether the feature processor has work for the pass this frame
     bool IsTracing(const AZ::RPI::Pass& pass);
+    //! Voxels to search for empty space this frame. 0 = none
+    AZStd::array<uint32_t, 3> GetSweepSize(const AZ::RPI::Pass& pass);
+    //! Whether the scene has to be hidden, because a bake is moving the camera
+    bool IsScreenCovered(const AZ::RPI::Pass& pass);
+    void OnScreenCovered(const AZ::RPI::Pass& pass);
     bool IsClearingWorld(const AZ::RPI::Pass& pass);
     void OnWorldCleared(const AZ::RPI::Pass& pass);
     uint32_t GetDebugCascade(const AZ::RPI::Pass& pass);

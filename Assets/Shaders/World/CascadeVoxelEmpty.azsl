@@ -3,19 +3,20 @@
 #include "../Utils/ScreenSpace.azsli"
 #include "../Utils/WorldVoxels.azsli"
 
-// Marks the voxels of the traced volume that the camera sees through as empty. This also removes surfaces that moved away.
+// Marks the voxels that the camera sees through as empty, in one part of the window at a time. This also removes surfaces that moved away.
 
 ShaderResourceGroup PassSrg : SRG_PerPass
 {
     RWTexture3D<uint>   m_worldVoxels;
     Texture2D<float>    m_depthTexture;
     float4x4            m_viewProj;
-    float3              m_volumeOrigin;
+    float3              m_sweepOrigin;
     float               m_probeSpacing;
     float3              m_windowMin;
     float3              m_windowMax;
     float2              m_depthToView;
     uint3               m_worldSize;
+    uint3               m_sweepSize; // In voxels
 }
 
 // How far the visible surface is behind this position. Negative if it is in front, or if the position is off screen.
@@ -35,10 +36,10 @@ float DistanceInFront(float3 position)
 [numthreads(8, 8, 4)]
 void MainCS(uint3 threadId : SV_DispatchThreadID)
 {
-    if (any(threadId >= VolumeProbes * VoxelsPerProbe)) return;
+    if (any(threadId >= PassSrg::m_sweepSize)) return;
 
     float voxelSize = PassSrg::m_probeSpacing / float(VoxelsPerProbe);
-    int3 voxel = int3(round(PassSrg::m_volumeOrigin / voxelSize)) + int3(threadId);
+    int3 voxel = int3(round(PassSrg::m_sweepOrigin / voxelSize)) + int3(threadId);
     float3 center = (float3(voxel) + 0.5) * voxelSize;
     if (any(center < PassSrg::m_windowMin) || any(center > PassSrg::m_windowMax)) return;
     if (DistanceInFront(center) <= 0.0) return;
