@@ -12,6 +12,14 @@ namespace RadianceCascade
         : ComputePass(descriptor)
     {}
 
+    void CascadeResolvePass::BuildInternal()
+    {
+        ComputePass::BuildInternal();
+        AttachWorldImages(*this);
+        ConnectToForwardPass(*this, "Albedo", "AlbedoOutput");
+        ConnectToForwardPass(*this, "Normal", "NormalOutput");
+    }
+
     void CascadeResolvePass::CompileResources(const AZ::RHI::FrameGraphCompileContext& context)
     {
         if (m_shaderResourceGroup) SetCascadeConstants(*this, *m_shaderResourceGroup);

@@ -18,6 +18,12 @@ namespace RadianceCascade
         return FullscreenTrianglePass::IsEnabled() && r_rc_debugView > 0;
     }
 
+    void CascadeDebugPass::BuildInternal()
+    {
+        FullscreenTrianglePass::BuildInternal();
+        AttachDebugImage(*this, "Cascade");
+    }
+
     void CascadeDebugPass::CompileResources(const AZ::RHI::FrameGraphCompileContext& context)
     {
         if (m_shaderResourceGroup) SetCascadeConstants(*this, *m_shaderResourceGroup);

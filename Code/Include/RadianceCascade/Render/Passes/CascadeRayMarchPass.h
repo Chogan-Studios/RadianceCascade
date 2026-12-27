@@ -10,6 +10,9 @@ namespace RadianceCascade
         AZ_CLASS_ALLOCATOR(CascadeRayMarchPass, AZ::SystemAllocator);
         static AZ::RPI::Ptr<CascadeRayMarchPass> Create(const AZ::RPI::PassDescriptor& descriptor);
 
+        //! Only runs in frames that update a part of the world
+        bool IsEnabled() const override;
+
     protected:
         CascadeRayMarchPass(const AZ::RPI::PassDescriptor& descriptor);
         ~CascadeRayMarchPass() = default;

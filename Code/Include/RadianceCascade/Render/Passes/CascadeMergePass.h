@@ -10,10 +10,14 @@ namespace RadianceCascade
         AZ_CLASS_ALLOCATOR(CascadeMergePass, AZ::SystemAllocator);
         static AZ::RPI::Ptr<CascadeMergePass> Create(const AZ::RPI::PassDescriptor& descriptor);
 
+        //! Only runs in frames that update a part of the world
+        bool IsEnabled() const override;
+
     protected:
         CascadeMergePass(const AZ::RPI::PassDescriptor& descriptor);
         ~CascadeMergePass() = default;
 
         void BuildInternal() override;
+        void CompileResources(const AZ::RHI::FrameGraphCompileContext& context) override;
     };
 }

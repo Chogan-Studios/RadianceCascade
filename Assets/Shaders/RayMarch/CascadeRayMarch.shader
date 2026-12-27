@@ -2,10 +2,15 @@
     "Source": "CascadeRayMarch.azsl",
     "ProgramSettings": {
         "EntryPoints": [
-            {
-                "Name": "MainCS",
-                "Type": "Compute"
-            }
+            { "name": "MainCS", "type": "Compute" }
         ]
-    }
+    },
+    "Supervariants": [
+        {
+            "Name": "NoMSAA",
+            "AddBuildArguments": {
+                "azslc": ["--no-ms"]
+            }
+        }
+    ]
 }

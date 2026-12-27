@@ -5,9 +5,7 @@
             "Name": "CascadeDebugPassTemplate",
             "PassClass": "CascadeDebugPass",
             "Slots": [
-                { "Name": "Cascade0", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_cascade0" },
-                { "Name": "Cascade1", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_cascade1" },
-                { "Name": "Cascade2", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_cascade2" },
+                { "Name": "Cascade", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_cascade" },
                 { "Name": "ResolvedGI", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_resolvedGI" },
                 { "Name": "DepthInput", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_depthTexture", "ImageViewDesc": { "AspectFlags": [ "Depth" ] } },
                 { "Name": "ColorInputOutput", "SlotType": "InputOutput", "ScopeAttachmentUsage": "RenderTarget" }

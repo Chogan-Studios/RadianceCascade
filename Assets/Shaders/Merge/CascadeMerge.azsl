@@ -1,36 +1,60 @@
 #include <Atom/Features/SrgSemantics.azsli>
-#include "../Utils/Octahedral.azsli"
+#include "../Utils/CascadeLayout.azsli"
 
-#ifndef MERGE_WEIGHT
-#error "MERGE_WEIGHT must be defined"
-#endif
+// Merges a cascade into the next finer one. Rays that hit nothing in the fine cascade's interval continue into the
+// coarse one: the 8 probes around the fine probe, and the rays that split up the fine ray's cone.
 
 ShaderResourceGroup PassSrg : SRG_PerPass
 {
     RWTexture2D<float4> m_fineRadiance;
     Texture2D<float4>   m_coarseRadiance;
+    float               m_probeSpacing;
+    uint                m_cascadeLevel; // The fine one
+}
+
+// Light times how much is known, and how much is known
+float4 LoadCoarseRay(uint2 texel)
+{
+    float4 value = PassSrg::m_coarseRadiance.Load(int3(texel, 0));
+    return value.a >= RayHit ? float4(value.rgb, 1.0) : value;
 }
 
 [numthreads(8, 8, 1)]
 void MainCS(uint3 threadId : SV_DispatchThreadID)
 {
-    uint2 dims;
-    PassSrg::m_fineRadiance.GetDimensions(dims.x, dims.y);
-    if (any(threadId.xy >= dims)) return;
+    uint level = PassSrg::m_cascadeLevel;
+    uint3 probe;
+    uint2 ray;
+    if (!DecodeAtlasTexel(threadId.xy, level, probe, ray)) return;
 
-    float4 fineColor = PassSrg::m_fineRadiance[threadId.xy];
-    
-    uint2 coarseDims;
-    PassSrg::m_coarseRadiance.GetDimensions(coarseDims.x, coarseDims.y);
-    
-    // Map the fine thread ID to the coarse texture dimensions
-    uint2 coarseCoord = uint2((float2(threadId.xy) / float2(dims)) * float2(coarseDims));
-    
-    // Load bypasses samplers
-    float4 coarseColor = PassSrg::m_coarseRadiance.Load(int3(coarseCoord, 0));
+    float4 fine = PassSrg::m_fineRadiance[threadId.xy];
+    if (fine.a >= RayHit) return;
 
-    // Use the macro defined in the .shader file
-    float4 merged = lerp(fineColor, coarseColor, MERGE_WEIGHT);
-    
-    PassSrg::m_fineRadiance[threadId.xy] = merged;
+    uint coarseLevel = level + 1;
+    float3 volumePos = ProbePosition(probe, level, PassSrg::m_probeSpacing, float3(0.0, 0.0, 0.0));
+    float3 coarsePos = (volumePos - FirstProbeOffset(coarseLevel, PassSrg::m_probeSpacing)) / ProbeStride(coarseLevel, PassSrg::m_probeSpacing);
+    uint3 baseProbe = min(uint3(max(coarsePos, 0.0)), ProbeCount(coarseLevel) - 2);
+    float3 blend = saturate(coarsePos - float3(baseProbe));
+
+    uint split = RayTileSize(coarseLevel) / RayTileSize(level); // 2, or 1 once the ray count stops growing
+    float4 total = float4(0.0, 0.0, 0.0, 0.0);
+    for (uint i = 0; i < 8; ++i)
+    {
+        uint3 corner = uint3(i & 1, (i >> 1) & 1, i >> 2);
+        float3 axisWeight = lerp(1.0 - blend, blend, float3(corner));
+        float weight = axisWeight.x * axisWeight.y * axisWeight.z;
+        if (weight <= 0.0) continue;
+
+        uint2 firstRay = ProbeTileOrigin(baseProbe + corner, coarseLevel) + ray * split;
+        float4 cone = float4(0.0, 0.0, 0.0, 0.0);
+        for (uint j = 0; j < split * split; ++j)
+        {
+            cone += LoadCoarseRay(firstRay + uint2(j % split, j / split));
+        }
+        total += cone * (weight / float(split * split));
+    }
+
+    // If the ray was lost sight of here, finding nothing further out doesn't prove that it is dark
+    bool isKnown = fine.a > 0.0 || any(total.rgb > 0.0);
+    PassSrg::m_fineRadiance[threadId.xy] = isKnown ? float4(total.rgb, min(total.a, 1.0)) : float4(0.0, 0.0, 0.0, 0.0);
 }

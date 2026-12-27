@@ -4,13 +4,21 @@
 
 namespace RadianceCascade
 {
-    // Cascade i covers the distance interval [S * 2^i, S * 2^{i+1}]
+    // Cascade 0 covers distances [0, S] and cascade i covers [S * 2^(i-1), S * 2^i], where S is the probe spacing.
+    // Each added cascade doubles the reach.
     constexpr uint32_t MaxCascadeLevels = 8;
-    constexpr uint32_t AngularResolution = 8; // 8x8 octahedral map per probe
-    
-    // Octahedral map wrapped dimensions
-    constexpr uint32_t OctaTexW = AngularResolution * 2;
-    constexpr uint32_t OctaTexH = AngularResolution;
+
+    // Each update traces a volume of this many cascade 0 probes. Keep these in sync with CascadeLayout.azsli.
+    constexpr uint32_t VolumeProbesXY = 64;
+    constexpr uint32_t VolumeProbesZ = 16;
+    constexpr uint32_t AtlasSlicesPerRow = 4;
+    constexpr uint32_t BaseRayTile = 8; // 8x8 rays per cascade 0 probe, 4 times as many for each level up
+    constexpr uint32_t MaxRayTile = 64;
+
+    // The cooked light is kept in bricks the size of the volume: those around the camera, in 3 layers
+    constexpr int32_t WorldLayers = 3;
+    constexpr int32_t MaxWorldBricksXY = 7;
+    constexpr uint32_t WorldImageCount = 6; // One per axis direction
 
     struct CascadeLevel
     {
@@ -21,9 +29,12 @@ namespace RadianceCascade
     };
 
     // Global CVars
-    AZ_CVAR(int32_t, r_rc_mode, 1, nullptr, AZ::ConsoleFunctorFlags::Null, "0=Off, 1=ScreenSpace, 2=WorldSpace");
-    AZ_CVAR(float, r_rc_probeSpacing, 0.5f, nullptr, AZ::ConsoleFunctorFlags::Null, "Base spacing for cascade 0");
-    AZ_CVAR(uint32_t, r_rc_cascadeCount, MaxCascadeLevels, nullptr, AZ::ConsoleFunctorFlags::Null, "Number of active cascades");
-    AZ_CVAR(float, r_rc_gridHeight, 0.25f, nullptr, AZ::ConsoleFunctorFlags::Null, "World Z of the probe plane. Rays are short, so keep it just above the surface being tested");
-    AZ_CVAR(int32_t, r_rc_debugView, 0, nullptr, AZ::ConsoleFunctorFlags::Null, "0=Off, 1=C0 atlas, 2=C1 atlas, 3=C2 atlas, 4=Resolve output, 5=World grid and probe positions");
+    AZ_CVAR(int32_t, r_rc_mode, 1, nullptr, AZ::ConsoleFunctorFlags::Null, "0=Off (no cascade passes run), 1=ScreenSpace, 2=WorldSpace. Can be changed while running");
+    AZ_CVAR(float, r_rc_probeSpacing, 0.25f, nullptr, AZ::ConsoleFunctorFlags::Null, "Distance between cascade 0 probes, in metres. Changing it discards the cooked light");
+    AZ_CVAR(uint32_t, r_rc_cascadeCount, MaxCascadeLevels, nullptr, AZ::ConsoleFunctorFlags::Null, "Number of active cascades, 1 to 8. Can be changed while running");
+    AZ_CVAR(float, r_rc_refreshRadius, 25.0f, nullptr, AZ::ConsoleFunctorFlags::Null, "Radius around the camera, in metres, in which bounce light is kept and refreshed. At most 192 probes");
+    AZ_CVAR(float, r_rc_refreshInterval, 1.0f, nullptr, AZ::ConsoleFunctorFlags::Null, "Seconds between refreshes of the bounce light within r_rc_refreshRadius. The work is spread over the interval");
+    AZ_CVAR(float, r_rc_bounceIntensity, 1.0f, nullptr, AZ::ConsoleFunctorFlags::Null, "Brightness of the bounce light. 1 is physically based");
+    AZ_CVAR(int32_t, r_rc_debugView, 0, nullptr, AZ::ConsoleFunctorFlags::Null, "0=Off, 1-8=C0-C7 rays and atlas, 9=Bounce light, 10=World grid and probe positions");
+    AZ_CVAR(bool, r_rc_debugPanel, false, nullptr, AZ::ConsoleFunctorFlags::Null, "Shows the raw ray data of the cascade in the top left corner of debug views 1-8");
 }

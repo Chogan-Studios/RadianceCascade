@@ -1,0 +1,62 @@
+#pragma once
+
+// Layout of the cascades. Keep in sync with CascadeCommon.h.
+//
+// Each update traces a volume of 64x64x16 cascade 0 probes with 64 rays each, centred on or near the camera.
+// Every level up doubles the probe spacing and the ray length, and has 4x the rays per probe (up to 4096).
+// Levels above 0 have one extra probe on each side, for interpolation at the borders.
+
+static const uint3 VolumeProbes = uint3(64, 64, 16);
+static const uint SlicesPerRow = 4;
+static const uint BaseRayTile = 8;
+static const uint MaxRayTile = 64;
+
+// Alpha of a cascade texel. Below RayHit it is how much of the ray is known, from 0 (nothing: off screen or hidden)
+// to 1 (followed all the way without hitting anything). A hit stores RayHit + its distance from the probe.
+static const float RayHit = 2.0;
+
+uint3 ProbeCount(uint level)
+{
+    return level == 0 ? VolumeProbes : max(VolumeProbes >> level, uint3(1, 1, 1)) + 2;
+}
+
+float3 ProbeStride(uint level, float baseSpacing)
+{
+    return float3(min(uint3(1, 1, 1) << level, VolumeProbes)) * baseSpacing;
+}
+
+// Position of probe (0, 0, 0) of a level relative to the volume's corner
+float3 FirstProbeOffset(uint level, float baseSpacing)
+{
+    return ProbeStride(level, baseSpacing) * (level == 0 ? 0.5 : -0.5);
+}
+
+float3 ProbePosition(uint3 probe, uint level, float baseSpacing, float3 volumeOrigin)
+{
+    return volumeOrigin + FirstProbeOffset(level, baseSpacing) + float3(probe) * ProbeStride(level, baseSpacing);
+}
+
+// Each probe owns a square tile of this many rays per side
+uint RayTileSize(uint level)
+{
+    return min(BaseRayTile << level, MaxRayTile);
+}
+
+// The atlas has the z slices side by side, SlicesPerRow in each row
+uint2 ProbeTileOrigin(uint3 probe, uint level)
+{
+    uint2 slice = uint2(probe.z % SlicesPerRow, probe.z / SlicesPerRow);
+    return (slice * ProbeCount(level).xy + probe.xy) * RayTileSize(level);
+}
+
+// Returns false for unused atlas space
+bool DecodeAtlasTexel(uint2 texel, uint level, out uint3 probe, out uint2 ray)
+{
+    uint tile = RayTileSize(level);
+    uint3 count = ProbeCount(level);
+    uint2 column = texel / tile;
+    uint2 slice = column / count.xy;
+    probe = uint3(column % count.xy, slice.y * SlicesPerRow + slice.x);
+    ray = texel % tile;
+    return slice.x < SlicesPerRow && probe.z < count.z;
+}

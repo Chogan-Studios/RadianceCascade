@@ -1,6 +1,7 @@
 #pragma once
 
 #include <AzCore/Component/Component.h>
+#include "CascadeDebugInput.h"
 
 namespace RadianceCascade
 {
@@ -20,5 +21,8 @@ namespace RadianceCascade
         void Init() override;
         void Activate() override;
         void Deactivate() override;
+
+    private:
+        CascadeDebugInput m_debugInput;
     };
 }

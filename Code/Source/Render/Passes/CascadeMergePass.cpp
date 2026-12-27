@@ -1,6 +1,5 @@
 #include <RadianceCascade/Render/Passes/CascadeMergePass.h>
-#include <RadianceCascade/Render/CascadeFeatureProcessor.h>
-#include <Atom/RPI.Public/Scene.h>
+#include <RadianceCascade/Render/Passes/CascadePassUtils.h>
 
 namespace RadianceCascade
 {
@@ -17,19 +16,20 @@ namespace RadianceCascade
     {
         ComputePass::BuildInternal();
 
-        auto* scene = GetScene();
-        if (!scene) return;
-        auto* fp = scene->GetFeatureProcessor<CascadeFeatureProcessor>();
-        if (!fp) return;
-
-        uint32_t fineLevel = 0, coarseLevel = 1;
         // Pass names are set in CascadeFeatureProcessor::AddRenderPasses()
-        if (GetName().GetStringView().ends_with("8to4")) { fineLevel = 1; coarseLevel = 2; }
+        const uint32_t fineLevel = GetCascadeLevelFromPassName(*this);
+        AttachRadianceImage(*this, "FineRadiance", fineLevel);
+        AttachRadianceImage(*this, "CoarseRadiance", fineLevel + 1);
+    }
 
-        auto fineImage = fp->GetRadianceImage(fineLevel);
-        if (fineImage) AttachImageToSlot(AZ::Name("FineRadiance"), fineImage);
+    bool CascadeMergePass::IsEnabled() const
+    {
+        return ComputePass::IsEnabled() && IsTracing(*this);
+    }
 
-        auto coarseImage = fp->GetRadianceImage(coarseLevel);
-        if (coarseImage) AttachImageToSlot(AZ::Name("CoarseRadiance"), coarseImage);
+    void CascadeMergePass::CompileResources(const AZ::RHI::FrameGraphCompileContext& context)
+    {
+        if (m_shaderResourceGroup) SetCascadeConstants(*this, *m_shaderResourceGroup);
+        ComputePass::CompileResources(context);
     }
 }

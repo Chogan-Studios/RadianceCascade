@@ -18,5 +18,6 @@ set(FILES
     Include/RadianceCascade/Render/Passes/CascadeClearPass.h
     Include/RadianceCascade/Render/Passes/CascadeResolvePass.h
     Include/RadianceCascade/Render/Passes/CascadeDebugPass.h
+    Include/RadianceCascade/Render/Passes/CascadeWorldPass.h
     Include/RadianceCascade/Render/Passes/CascadePassUtils.h
 )

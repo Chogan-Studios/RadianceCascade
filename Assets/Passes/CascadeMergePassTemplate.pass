@@ -2,7 +2,7 @@
     "Type": "JsonSerialization", "Version": 1, "ClassName": "PassAsset",
     "ClassData": {
         "PassTemplate": {
-            "Name": "CascadeMergePassTemplate_8_4",
+            "Name": "CascadeMergePassTemplate",
             "PassClass": "CascadeMergePass",
             "Slots": [
                 { "Name": "FineRadiance", "SlotType": "InputOutput", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_fineRadiance" },
@@ -12,7 +12,7 @@
             "Connections": [],
             "PassData": {
                 "$type": "ComputePassData",
-                "ShaderAsset": { "FilePath": "Shaders/Merge/CascadeMerge_8_4.shader" },
+                "ShaderAsset": { "FilePath": "Shaders/Merge/CascadeMerge.shader" },
                 "FullscreenDispatch": true, "FullscreenSizeSourceSlotName": "FineRadiance"
             }
         }

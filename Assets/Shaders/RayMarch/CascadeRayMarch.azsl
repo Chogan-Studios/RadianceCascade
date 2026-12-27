@@ -1,66 +1,110 @@
 #include <Atom/Features/SrgSemantics.azsli>
+#include "../Utils/CascadeLayout.azsli"
 #include "../Utils/Octahedral.azsli"
 #include "../Utils/ScreenSpace.azsli"
+
+// Traces one cascade against the depth buffer. Hits pick up the lit diffuse colour of the surface.
 
 ShaderResourceGroup PassSrg : SRG_PerPass
 {
     RWTexture2D<float4> m_radianceOutput;
     Texture2D<float>    m_depthTexture;
+    Texture2DMS<float4> m_sceneDiffuse;
     float4x4            m_viewProj;
-    float4x4            m_invViewProj;
-    float3              m_gridOrigin;
+    float3              m_volumeOrigin;
     float               m_probeSpacing;
+    float2              m_depthToView;
+    float               m_intervalStart;
+    float               m_intervalEnd;
+    uint                m_cascadeLevel;
+}
+
+static const uint StepCount = 16;
+static const uint RefineCount = 5;
+
+// How far a point is behind the visible surface at its pixel, in metres of view depth. Negative = in front.
+// Returns false if the point is off screen, where nothing is known about the scene.
+bool DepthBehindSurface(float3 worldPos, uint2 screenDims, out float behind, out uint2 pixel)
+{
+    behind = 0.0;
+    pixel = uint2(0, 0);
+    float4 clipPos = mul(PassSrg::m_viewProj, float4(worldPos, 1.0));
+    if (clipPos.w <= 0.0) return false; // Behind the camera
+    float2 uv = NdcToUV(clipPos.xy / clipPos.w);
+    if (any(uv < 0.0) || any(uv >= 1.0)) return false;
+
+    pixel = uint2(uv * float2(screenDims));
+    float sceneDepth = PassSrg::m_depthTexture.Load(int3(pixel, 0));
+    behind = sceneDepth > 0.0
+        ? clipPos.w - PassSrg::m_depthToView.y / (sceneDepth + PassSrg::m_depthToView.x)
+        : -1000000.0; // Sky
+    return true;
 }
 
 [numthreads(8, 8, 1)]
 void MainCS(uint3 threadId : SV_DispatchThreadID)
 {
-    uint2 dims;
-    PassSrg::m_radianceOutput.GetDimensions(dims.x, dims.y);
-    if (any(threadId.xy >= dims)) return;
+    uint level = PassSrg::m_cascadeLevel;
+    uint3 probe;
+    uint2 ray;
+    if (!DecodeAtlasTexel(threadId.xy, level, probe, ray)) return;
 
-    uint probeX = threadId.x / 16;
-    uint probeY = threadId.y / 8;
-    uint octX = threadId.x % 16;
-    uint octY = threadId.y % 8;
+    uint2 screenDims;
+    PassSrg::m_depthTexture.GetDimensions(screenDims.x, screenDims.y);
 
-    float3 probePos = PassSrg::m_gridOrigin + float3(probeX, probeY, 0) * PassSrg::m_probeSpacing;
+    float3 probePos = ProbePosition(probe, level, PassSrg::m_probeSpacing, PassSrg::m_volumeOrigin);
+    float3 rayDir = ProbeRayDirection(ray, RayTileSize(level));
 
-    float2 octUV = (float2(octX, octY) / float2(16.0, 8.0)) * 2.0 - 1.0;
-    float3 rayDir = OctDecode(octUV);
+    // Each cascade only traces its own distance interval. The merge passes join them up.
+    float stepSize = (PassSrg::m_intervalEnd - PassSrg::m_intervalStart) / float(StepCount);
+    float previousDistance = PassSrg::m_intervalStart;
+    float behind;
+    uint2 pixel;
+    bool wasInFront = DepthBehindSurface(probePos + rayDir * previousDistance, screenDims, behind, pixel) && behind < 0.0;
+    bool allKnown = wasInFront;
 
-    float3 rayPos = probePos;
-    float stepSize = PassSrg::m_probeSpacing * 0.1;
-    float3 radiance = float3(0.0, 0.0, 0.0);
-
-    for (int i = 0; i < 8; ++i)
+    float4 result = float4(0.0, 0.0, 0.0, 0.0);
+    bool hit = false;
+    for (uint i = 1; i <= StepCount && !hit; ++i)
     {
-        rayPos += rayDir * stepSize;
-        
-        float4 clipPos = mul(PassSrg::m_viewProj, float4(rayPos, 1.0));
-        if (clipPos.w <= 0.0) continue; // Behind the camera
-        float2 screenUV = NdcToUV(clipPos.xy / clipPos.w);
-        
-        if (all(screenUV >= 0.0) && all(screenUV < 1.0))
-        {
-            uint2 depthDims;
-            PassSrg::m_depthTexture.GetDimensions(depthDims.x, depthDims.y);
-            uint2 loadCoord = uint2(screenUV * float2(depthDims));
-            
-            // Switched to Load() to bypass sampler state requirements
-            float sceneDepth = PassSrg::m_depthTexture.Load(int3(loadCoord, 0));
-            
-            if (sceneDepth <= 0.0) continue; // Sky
+        float currentDistance = PassSrg::m_intervalStart + stepSize * float(i);
+        bool known = DepthBehindSurface(probePos + rayDir * currentDistance, screenDims, behind, pixel);
 
-            float3 sceneWorldPos = WorldPositionFromDepth(PassSrg::m_invViewProj, screenUV, sceneDepth);
-            float dist = distance(rayPos, sceneWorldPos);
-            if (dist < stepSize)
+        if (known && behind >= 0.0 && wasInFront)
+        {
+            // Narrow down the crossing. If the ray only passed behind something, the depth gap stays large.
+            float nearDistance = previousDistance;
+            float farDistance = currentDistance;
+            float gap = behind;
+            uint2 hitPixel = pixel;
+            for (uint j = 0; j < RefineCount; ++j)
             {
-                radiance = float3(0.8, 0.8, 0.8); 
-                break;
+                float middle = 0.5 * (nearDistance + farDistance);
+                if (DepthBehindSurface(probePos + rayDir * middle, screenDims, behind, pixel) && behind >= 0.0)
+                {
+                    farDistance = middle;
+                    gap = behind;
+                    hitPixel = pixel;
+                }
+                else
+                {
+                    nearDistance = middle;
+                }
             }
+
+            if (gap < stepSize * 0.25 + 0.02)
+            {
+                result = float4(max(PassSrg::m_sceneDiffuse.Load(int2(hitPixel), 0).rgb, 0.0), RayHit + farDistance);
+                hit = true;
+            }
+            behind = gap;
         }
+
+        wasInFront = known && behind < 0.0;
+        allKnown = allKnown && wasInFront;
+        previousDistance = currentDistance;
     }
 
-    PassSrg::m_radianceOutput[threadId.xy] = float4(radiance, 1.0);
+    if (!hit) result.a = allKnown ? 1.0 : 0.0;
+    PassSrg::m_radianceOutput[threadId.xy] = result;
 }

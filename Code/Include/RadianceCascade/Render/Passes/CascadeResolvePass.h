@@ -14,6 +14,7 @@ namespace RadianceCascade
         CascadeResolvePass(const AZ::RPI::PassDescriptor& descriptor);
         ~CascadeResolvePass() = default;
 
+        void BuildInternal() override;
         void CompileResources(const AZ::RHI::FrameGraphCompileContext& context) override;
     };
 }

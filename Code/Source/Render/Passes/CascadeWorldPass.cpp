@@ -1,0 +1,44 @@
+#include <RadianceCascade/Render/Passes/CascadeWorldPass.h>
+#include <RadianceCascade/Render/Passes/CascadePassUtils.h>
+
+namespace RadianceCascade
+{
+    AZ::RPI::Ptr<CascadeWorldPass> CascadeWorldPass::Create(const AZ::RPI::PassDescriptor& descriptor)
+    {
+        return aznew CascadeWorldPass(descriptor);
+    }
+
+    CascadeWorldPass::CascadeWorldPass(const AZ::RPI::PassDescriptor& descriptor)
+        : ComputePass(descriptor)
+        , m_isClearPass(descriptor.m_passName == AZ::Name("CascadeWorldClear"))
+        , m_isCopyPass(descriptor.m_passName == AZ::Name("CascadeDebugCopy"))
+    {}
+
+    bool CascadeWorldPass::IsEnabled() const
+    {
+        if (m_isCopyPass) return ComputePass::IsEnabled() && IsCopyingForDebug(*this);
+        return ComputePass::IsEnabled() && (m_isClearPass ? IsClearingWorld(*this) : IsTracing(*this));
+    }
+
+    void CascadeWorldPass::BuildInternal()
+    {
+        if (m_isCopyPass)
+        {
+            AttachDebugImage(*this, "Target");
+            AttachRadianceImage(*this, "Source", GetDebugCascade(*this));
+        }
+        else
+        {
+            AttachWorldImages(*this);
+            if (!m_isClearPass) AttachRadianceImage(*this, "Cascade0", 0);
+        }
+        ComputePass::BuildInternal();
+    }
+
+    void CascadeWorldPass::CompileResources(const AZ::RHI::FrameGraphCompileContext& context)
+    {
+        if (m_shaderResourceGroup) SetCascadeConstants(*this, *m_shaderResourceGroup);
+        ComputePass::CompileResources(context);
+        if (m_isClearPass) OnWorldCleared(*this);
+    }
+}

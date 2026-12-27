@@ -16,6 +16,12 @@ namespace RadianceCascade
     {
         ComputePass::BuildInternal();
         AttachRadianceImage(*this, "Output", GetCascadeLevelFromPassName(*this));
+        ConnectToForwardPass(*this, "SceneDiffuse", "DiffuseOutput");
+    }
+
+    bool CascadeRayMarchPass::IsEnabled() const
+    {
+        return ComputePass::IsEnabled() && IsTracing(*this);
     }
 
     void CascadeRayMarchPass::CompileResources(const AZ::RHI::FrameGraphCompileContext& context)

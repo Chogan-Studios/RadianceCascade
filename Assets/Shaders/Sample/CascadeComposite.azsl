@@ -1,0 +1,21 @@
+#include <Atom/Features/SrgSemantics.azsli>
+#include <Atom/Features/PostProcessing/FullscreenVertex.azsli>
+
+// Adds the bounce light to the lit scene. The blend state does the adding.
+
+ShaderResourceGroup PassSrg : SRG_PerPass
+{
+    Texture2D<float4> m_bounce;
+}
+
+struct PSOutput
+{
+    float4 m_color : SV_Target0;
+};
+
+PSOutput MainPS(VSOutput IN)
+{
+    PSOutput OUT;
+    OUT.m_color = float4(PassSrg::m_bounce.Load(int3(IN.m_position.xy, 0)).rgb, 0.0);
+    return OUT;
+}

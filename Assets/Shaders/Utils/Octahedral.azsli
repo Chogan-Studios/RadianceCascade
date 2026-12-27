@@ -22,3 +22,16 @@ float3 OctDecode(float2 e)
     }
     return normalize(n);
 }
+
+// Direction of a ray within a probe's square tile. Tracing and lookup must both use this.
+float3 ProbeRayDirection(uint2 ray, uint tileSize)
+{
+    return OctDecode((float2(ray) + 0.5) / float(tileSize) * 2.0 - 1.0);
+}
+
+// Relative solid angle covered by a ray: octahedral texels don't cover equal areas of the sphere.
+float ProbeRaySolidAngle(float3 rayDir)
+{
+    float s = abs(rayDir.x) + abs(rayDir.y) + abs(rayDir.z);
+    return s * s * s;
+}
