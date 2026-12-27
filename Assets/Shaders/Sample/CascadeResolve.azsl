@@ -1,0 +1,87 @@
+#include <Atom/Features/SrgSemantics.azsli>
+#include <Atom/RPI/Math.azsli>
+#include "../Utils/ScreenSpace.azsli"
+
+// Bounce light on each visible surface: the light stored in the world volume, times the surface colour.
+
+ShaderResourceGroup PassSrg : SRG_PerPass
+{
+    RWTexture2D<float4> m_output;
+    Texture2D<float>    m_depthTexture;
+    Texture2DMS<float4> m_albedo;
+    Texture2DMS<float4> m_normal;
+    Texture3D<float4>   m_worldPosX;
+    Texture3D<float4>   m_worldNegX;
+    Texture3D<float4>   m_worldPosY;
+    Texture3D<float4>   m_worldNegY;
+    Texture3D<float4>   m_worldPosZ;
+    Texture3D<float4>   m_worldNegZ;
+    float4x4            m_invViewProj;
+    float3              m_cameraPosition;
+    float               m_probeSpacing;
+    float3              m_worldExtent;  // Size of the volume. It repeats, like a tiled texture
+    float               m_radius;
+    float3              m_windowMin;    // The part of the world it currently holds
+    float               m_intensity;
+    float3              m_windowMax;
+
+    Sampler m_wrapSampler
+    {
+        MinFilter = Linear;
+        MagFilter = Linear;
+        MipFilter = Linear;
+        AddressU = Wrap;
+        AddressV = Wrap;
+        AddressW = Wrap;
+    };
+}
+
+// Light at a point, or 0 if the camera has never seen what would light it
+float4 SampleWorld(Texture3D<float4> volume, float3 uvw)
+{
+    float4 value = volume.SampleLevel(PassSrg::m_wrapSampler, uvw, 0);
+    return value.a > 0.001 ? float4(value.rgb / value.a, 1.0) : float4(0.0, 0.0, 0.0, 0.0);
+}
+
+[numthreads(8, 8, 1)]
+void MainCS(uint3 threadId : SV_DispatchThreadID)
+{
+    uint2 outDims;
+    PassSrg::m_output.GetDimensions(outDims.x, outDims.y);
+    if (any(threadId.xy >= outDims)) return;
+
+    PassSrg::m_output[threadId.xy] = float4(0.0, 0.0, 0.0, 1.0);
+
+    float depth = PassSrg::m_depthTexture.Load(int3(threadId.xy, 0));
+    if (depth <= 0.0) return; // Sky
+
+    float3 worldPos = WorldPositionFromDepth(PassSrg::m_invViewProj, (float2(threadId.xy) + 0.5) / float2(outDims), depth);
+    float3 normal = DecodeNormalSignedOctahedron(PassSrg::m_normal.Load(int2(threadId.xy), 0).rgb);
+
+    // Move off the surface, so that most of the light comes from probes in front of it
+    float3 samplePos = worldPos + normal * PassSrg::m_probeSpacing * 0.6;
+
+    float3 edge = min(samplePos - PassSrg::m_windowMin, PassSrg::m_windowMax - samplePos);
+    float fade = saturate(min(edge.x, min(edge.y, edge.z)) / (PassSrg::m_probeSpacing * 4.0))
+        * saturate((PassSrg::m_radius - distance(worldPos, PassSrg::m_cameraPosition)) / (PassSrg::m_radius * 0.15));
+    if (fade <= 0.0) return;
+
+    float3 uvw = samplePos / PassSrg::m_worldExtent;
+    // Blend the stored directions that face the same way as the surface (see CascadeCook.azsl)
+    float4 lightX = normal.x >= 0.0 ? SampleWorld(PassSrg::m_worldPosX, uvw) : SampleWorld(PassSrg::m_worldNegX, uvw);
+    float4 lightY = normal.y >= 0.0 ? SampleWorld(PassSrg::m_worldPosY, uvw) : SampleWorld(PassSrg::m_worldNegY, uvw);
+    float4 lightZ = normal.z >= 0.0 ? SampleWorld(PassSrg::m_worldPosZ, uvw) : SampleWorld(PassSrg::m_worldNegZ, uvw);
+    float3 light = lightX.rgb * (normal.x * normal.x) + lightY.rgb * (normal.y * normal.y) + lightZ.rgb * (normal.z * normal.z);
+
+    uint2 albedoDims;
+    uint sampleCount;
+    PassSrg::m_albedo.GetDimensions(albedoDims.x, albedoDims.y, sampleCount);
+    float3 albedo = float3(0.0, 0.0, 0.0);
+    for (uint i = 0; i < sampleCount; ++i)
+    {
+        albedo += PassSrg::m_albedo.Load(int2(threadId.xy), i).rgb;
+    }
+    albedo /= float(max(sampleCount, 1));
+
+    PassSrg::m_output[threadId.xy] = float4(light * albedo * fade * PassSrg::m_intensity, 1.0);
+}

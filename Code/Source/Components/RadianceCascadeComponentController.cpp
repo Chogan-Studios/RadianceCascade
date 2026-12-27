@@ -1,63 +1,51 @@
 #include "RadianceCascadeComponentController.h"
+#include <RadianceCascade/RadianceCascadeFeatureProcessorInterface.h>
+#include <Atom/RPI.Public/Scene.h>
 #include <AzCore/Serialization/SerializeContext.h>
-#include <AzCore/Serialization/EditContext.h>
 
 namespace RadianceCascade
 {
-    RadianceCascadeComponentController::RadianceCascadeComponentController(const RadianceCascadeComponentConfig& config)
-        : m_injectionMode(config.m_injectionMode)
-        , m_probeSpacing(config.m_probeSpacing)
-        , m_volumeSize(config.m_volumeSize)
-        , m_temporalWeight(config.m_temporalWeight)
-    {
-    }
-
-    void RadianceCascadeComponentController::SetConfiguration(const RadianceCascadeComponentConfig& config)
-    {
-        m_injectionMode = config.m_injectionMode;
-        m_probeSpacing = config.m_probeSpacing;
-        m_volumeSize = config.m_volumeSize;
-        m_temporalWeight = config.m_temporalWeight;
-    }
-
-    RadianceCascadeComponentConfig RadianceCascadeComponentController::GetConfiguration() const
-    {
-        RadianceCascadeComponentConfig config;
-        config.m_injectionMode = m_injectionMode;
-        config.m_probeSpacing = m_probeSpacing;
-        config.m_volumeSize = m_volumeSize;
-        config.m_temporalWeight = m_temporalWeight;
-        return config;
-    }
-
     void RadianceCascadeComponentController::Reflect(AZ::ReflectContext* context)
     {
         if (auto* serialize = azrtti_cast<AZ::SerializeContext*>(context))
         {
+            // Register the controller with the serialization context
             serialize->Class<RadianceCascadeComponentController>()
-                ->Version(1)
-                ->Field("InjectionMode", &RadianceCascadeComponentController::m_injectionMode)
-                ->Field("ProbeSpacing", &RadianceCascadeComponentController::m_probeSpacing)
-                ->Field("VolumeSize", &RadianceCascadeComponentController::m_volumeSize)
-                ->Field("TemporalWeight", &RadianceCascadeComponentController::m_temporalWeight);
+                ->Version(1);
+        }
+    }
 
-            if (auto* edit = serialize->GetEditContext())
+    void RadianceCascadeComponentController::Activate(AZ::EntityId entityId)
+    {
+        m_entityId = entityId;
+        auto* scene = AZ::RPI::Scene::GetSceneForEntityId(m_entityId);
+        if (scene)
+        {
+            if (auto* fp = scene->GetFeatureProcessor<RadianceCascadeFeatureProcessorInterface>())
             {
-                edit->Class<RadianceCascadeComponentController>("Radiance Cascade", "")
-                    ->DataElement(AZ::Edit::UIHandlers::ComboBox, &RadianceCascadeComponentController::m_injectionMode,
-                        "Injection Mode", "Software: fast rasterization, Hardware: ray traced")
-                        ->EnumAttribute(InjectionMode::Software, "Software")
-                        ->EnumAttribute(InjectionMode::HardwareRT, "Hardware RT")
-                    ->DataElement(AZ::Edit::UIHandlers::Slider, &RadianceCascadeComponentController::m_probeSpacing,
-                        "Probe Spacing", "Distance between probes")
-                        ->Attribute(AZ::Edit::Attributes::Min, 0.1f)
-                        ->Attribute(AZ::Edit::Attributes::Max, 10.0f)
-                    ->DataElement(AZ::Edit::UIHandlers::Default, &RadianceCascadeComponentController::m_volumeSize,
-                        "Volume Size", "World size of the cascade")
-                    ->DataElement(AZ::Edit::UIHandlers::Slider, &RadianceCascadeComponentController::m_temporalWeight,
-                        "Temporal Blend", "Blend weight for probe history (lower = smoother)")
-                        ->Attribute(AZ::Edit::Attributes::Min, 0.01f)
-                        ->Attribute(AZ::Edit::Attributes::Max, 1.0f);
+                AZ_Printf("RadianceCascade", "Component Activate: Enabling Feature Processor.");
+                fp->Enable();
+            }
+            else
+            {
+                AZ_Error("RadianceCascade", false, "Component Activate: Failed to find RadianceCascadeFeatureProcessor in the scene!");
+            }
+        }
+        else
+        {
+            AZ_Error("RadianceCascade", false, "Component Activate: Failed to get RPI Scene!");
+        }
+    }
+
+    void RadianceCascadeComponentController::Deactivate()
+    {
+        auto* scene = AZ::RPI::Scene::GetSceneForEntityId(m_entityId);
+        if (scene)
+        {
+            if (auto* fp = scene->GetFeatureProcessor<RadianceCascadeFeatureProcessorInterface>())
+            {
+                AZ_Printf("RadianceCascade", "Component Deactivate: Disabling Feature Processor.");
+                fp->Disable();
             }
         }
     }

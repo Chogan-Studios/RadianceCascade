@@ -1,5 +1,4 @@
 #pragma once
-
 #include <Atom/RPI.Public/Pass/ComputePass.h>
 
 namespace RadianceCascade
@@ -11,12 +10,14 @@ namespace RadianceCascade
         AZ_CLASS_ALLOCATOR(CascadeMergePass, AZ::SystemAllocator);
         static AZ::RPI::Ptr<CascadeMergePass> Create(const AZ::RPI::PassDescriptor& descriptor);
 
+        //! Only runs in frames that update a part of the world
+        bool IsEnabled() const override;
+
     protected:
         CascadeMergePass(const AZ::RPI::PassDescriptor& descriptor);
         ~CascadeMergePass() = default;
 
-        void SetupFrameGraphDependencies(AZ::RHI::FrameGraphInterface frameGraph) override;
         void BuildInternal() override;
-        void FrameBeginInternal(FramePrepareParams params) override;
+        void CompileResources(const AZ::RHI::FrameGraphCompileContext& context) override;
     };
 }

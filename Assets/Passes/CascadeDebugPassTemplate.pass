@@ -1,44 +1,20 @@
 {
-    "Type": "JsonSerialization",
-    "Version": 1,
-    "ClassName": "PassAsset",
+    "Type": "JsonSerialization", "Version": 1, "ClassName": "PassAsset",
     "ClassData": {
         "PassTemplate": {
             "Name": "CascadeDebugPassTemplate",
-            "PassClass": "CascadeInjectPass",
+            "PassClass": "CascadeDebugPass",
             "Slots": [
-                {
-                    "Name": "Output",
-                    "SlotType": "Output",
-                    "ScopeAttachmentUsage": "Shader",
-                    "ShaderInputName": "m_output"
-                }
+                { "Name": "Cascade", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_cascade" },
+                { "Name": "ResolvedGI", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_resolvedGI" },
+                { "Name": "DepthInput", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_depthTexture", "ImageViewDesc": { "AspectFlags": [ "Depth" ] } },
+                { "Name": "ColorInputOutput", "SlotType": "InputOutput", "ScopeAttachmentUsage": "RenderTarget" }
             ],
-            "ImageAttachments": [
-                {
-                    "Name": "OutputImage",
-                    "ImageDescriptor": {
-                        "Format": "R8G8B8A8_UNORM",
-                        "Dimension": 2,
-                        "Size": { "Width": 256, "Height": 256 },
-                        "SharedQueueMask": "Graphics"
-                    }
-                }
-            ],
-            "Connections": [
-                {
-                    "LocalSlot": "Output",
-                    "AttachmentRef": { "Pass": "This", "Attachment": "OutputImage" }
-                }
-            ],
+            "ImageAttachments": [],
+            "Connections": [],
             "PassData": {
-                "$type": "ComputePassData",
-                "ShaderAsset": {
-                    "FilePath": "Shaders/Debug/CascadeDebug.shader"
-                },
-                "ThreadCountX": 32,
-                "ThreadCountY": 32,
-                "ThreadCountZ": 1
+                "$type": "FullscreenTrianglePassData",
+                "ShaderAsset": { "FilePath": "Shaders/Debug/CascadeDebug.shader" }
             }
         }
     }

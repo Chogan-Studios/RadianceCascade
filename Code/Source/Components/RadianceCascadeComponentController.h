@@ -1,7 +1,8 @@
 #pragma once
+#include <AzCore/Component/EntityId.h>
 #include <AzCore/RTTI/RTTI.h>
+#include <AzCore/RTTI/ReflectContext.h>
 #include <Components/RadianceCascadeComponentConfig.h>
-#include <AzCore/Math/Vector3.h>
 
 namespace RadianceCascade
 {
@@ -12,24 +13,19 @@ namespace RadianceCascade
         AZ_CLASS_ALLOCATOR(RadianceCascadeComponentController, AZ::SystemAllocator);
 
         RadianceCascadeComponentController() = default;
-        explicit RadianceCascadeComponentController(const RadianceCascadeComponentConfig& config);
-        virtual ~RadianceCascadeComponentController() = default;
+        explicit RadianceCascadeComponentController(const RadianceCascadeComponentConfig&) {}
 
+        // Now a declaration, implemented in the .cpp file
         static void Reflect(AZ::ReflectContext* context);
 
-        RadianceCascadeComponentConfig GetConfiguration() const;
-        void SetConfiguration(const RadianceCascadeComponentConfig& config);
+        RadianceCascadeComponentConfig GetConfiguration() const { return RadianceCascadeComponentConfig(); }
+        void SetConfiguration(const RadianceCascadeComponentConfig&) {}
 
-        void Activate() {}
-        void Deactivate() {}
-
-        // Editor-visible members (mirrored to config)
-        InjectionMode m_injectionMode = InjectionMode::Software;
-        float m_probeSpacing = 1.0f;
-        AZ::Vector3 m_volumeSize = AZ::Vector3(20.0f);
-        float m_temporalWeight = 0.08f;
+        //! Enables the feature processor in the entity's scene. Shared by the editor and runtime components.
+        void Activate(AZ::EntityId entityId);
+        void Deactivate();
 
     private:
-        RadianceCascadeComponentConfig m_configuration;
+        AZ::EntityId m_entityId;
     };
 }

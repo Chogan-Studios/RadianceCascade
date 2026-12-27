@@ -1,7 +1,5 @@
 #include <RadianceCascade/Render/Passes/CascadeMergePass.h>
-#include <Atom/RPI.Public/Shader/ShaderResourceGroup.h>
-#include <Atom/RPI.Public/Scene.h>
-#include <AzCore/Name/Name.h>
+#include <RadianceCascade/Render/Passes/CascadePassUtils.h>
 
 namespace RadianceCascade
 {
@@ -12,28 +10,26 @@ namespace RadianceCascade
 
     CascadeMergePass::CascadeMergePass(const AZ::RPI::PassDescriptor& descriptor)
         : ComputePass(descriptor)
-    {
-    }
-
-    // NOTE: This pass class is currently unused; merge passes are handled by CascadeInjectPass.
-    // The following functions are kept for future use but the static helper GetMergeLevelsFromName
-    // has been removed to avoid duplication with CascadeInjectPass.cpp.
-    // If you later decide to use this class, define GetMergeLevelsFromName here.
-
-    void CascadeMergePass::SetupFrameGraphDependencies(AZ::RHI::FrameGraphInterface frameGraph)
-    {
-        // This code is not called because the pass is not instantiated.
-        ComputePass::SetupFrameGraphDependencies(frameGraph);
-    }
+    {}
 
     void CascadeMergePass::BuildInternal()
     {
-        // This code is not called because the pass is not instantiated.
         ComputePass::BuildInternal();
+
+        // Pass names are set in CascadeFeatureProcessor::AddRenderPasses()
+        const uint32_t fineLevel = GetCascadeLevelFromPassName(*this);
+        AttachRadianceImage(*this, "FineRadiance", fineLevel);
+        AttachRadianceImage(*this, "CoarseRadiance", fineLevel + 1);
     }
 
-    void CascadeMergePass::FrameBeginInternal(FramePrepareParams params)
+    bool CascadeMergePass::IsEnabled() const
     {
-        ComputePass::FrameBeginInternal(params);
+        return ComputePass::IsEnabled() && IsTracing(*this);
+    }
+
+    void CascadeMergePass::CompileResources(const AZ::RHI::FrameGraphCompileContext& context)
+    {
+        if (m_shaderResourceGroup) SetCascadeConstants(*this, *m_shaderResourceGroup);
+        ComputePass::CompileResources(context);
     }
 }

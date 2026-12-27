@@ -1,12 +1,234 @@
 #include <Atom/Features/SrgSemantics.azsli>
+#include <Atom/Features/PostProcessing/FullscreenVertex.azsli>
+#include "../Utils/CascadeLayout.azsli"
+#include "../Utils/Octahedral.azsli"
+#include "../Utils/ScreenSpace.azsli"
+
+// On-screen views of the cascade data, selected with the r_rc_debugView CVar (see CascadeCommon.h).
 
 ShaderResourceGroup PassSrg : SRG_PerPass
 {
-    RWTexture2D<float4> m_output;
+    Texture2D<float4>   m_cascade;
+    Texture2D<float4>   m_resolvedGI;
+    Texture2D<float>    m_depthTexture;
+    float4x4            m_viewProj;
+    float4x4            m_invViewProj;
+    float3              m_cameraPosition;
+    float               m_intervalStart;
+    float               m_intervalEnd;
+    float3              m_volumeOrigin;
+    float               m_probeSpacing;
+    uint                m_cascadeLevel;
+    uint                m_debugView;
+    uint                m_cascadeCount;
+    uint                m_showPanel;
 }
 
-[numthreads(8, 8, 1)]
-void MainCS(uint3 threadId : SV_DispatchThreadID)
+// Views 1-8 are cascades C0-C7. Keep in sync with CascadeCommon.h.
+static const uint ViewLastCascade = 8;
+static const uint ViewResolve = 9;
+
+struct PSOutput
 {
-    PassSrg::m_output[threadId.xy] = float4(0.0, 1.0, 0.0, 1.0);
+    float4 m_color : SV_Target0;
+};
+
+// This pass draws after tone mapping, so bring light into a visible range
+float3 DisplayColor(float3 light)
+{
+    return pow(1.0 - exp(-light * 2.0), 1.0 / 2.2);
+}
+
+// The shown layer of probes from above, one tile of rays per probe: white = hit, dark blue = no hit.
+float3 PanelColor(uint2 texel, uint3 firstShown)
+{
+    float4 value = PassSrg::m_cascade.Load(int3(ProbeTileOrigin(firstShown, PassSrg::m_cascadeLevel) + texel, 0));
+    return value.a >= RayHit ? float3(0.8, 0.85, 0.8) : float3(0.0, 0.0, 0.08);
+}
+
+// 1m world checkerboard, green inside the volume around the camera, yellow where a cascade 0 probe sits near the surface.
+float3 WorldGridColor(float2 uv, uint2 pixel)
+{
+    float depth = PassSrg::m_depthTexture.Load(int3(pixel, 0));
+    if (depth <= 0.0) return float3(0.0, 0.0, 0.0);
+
+    float3 worldPos = WorldPositionFromDepth(PassSrg::m_invViewProj, uv, depth);
+    int3 cell = int3(floor(worldPos + 0.001));
+    float checker = ((cell.x + cell.y + cell.z) & 1) ? 0.5 : 0.2;
+
+    float3 probeCell = (worldPos - PassSrg::m_volumeOrigin) / PassSrg::m_probeSpacing;
+    if (any(probeCell < -0.1) || any(probeCell > float3(VolumeProbes) + 0.1)) return checker.xxx;
+
+    float3 toProbe = frac(probeCell) - 0.5;
+    float3 normal = normalize(cross(ddx(worldPos), ddy(worldPos)));
+    bool nearProbe = length(toProbe - normal * dot(toProbe, normal)) < 0.12;
+    return nearProbe ? float3(1.0, 0.8, 0.0) : float3(0.2, 1.0, 0.3) * checker;
+}
+
+// Coverage of a pixel by the part of a ray between two distances, dimmed where the scene hides it.
+// clipStart + clipStep * t is the ray's clip space position at distance t.
+float RayCoverage(float4 clipStart, float4 clipStep, float from, float to, float2 pixelPos, float2 screenDims, float sceneW)
+{
+    const float nearW = 0.05;
+    float fromW = clipStart.w + clipStep.w * from;
+    float toW = clipStart.w + clipStep.w * to;
+    if (fromW < nearW && toW < nearW) return 0.0;
+    if (fromW < nearW) from = (nearW - clipStart.w) / clipStep.w;
+    if (toW < nearW) to = (nearW - clipStart.w) / clipStep.w;
+
+    float4 a = clipStart + clipStep * from;
+    float4 b = clipStart + clipStep * to;
+    float2 screenA = NdcToUV(a.xy / a.w) * screenDims;
+    float2 screenB = NdcToUV(b.xy / b.w) * screenDims;
+    float2 edge = screenB - screenA;
+    float along = saturate(dot(pixelPos - screenA, edge) / max(dot(edge, edge), 0.0001));
+    float coverage = saturate(1.6 - distance(pixelPos, screenA + edge * along));
+    if (coverage <= 0.0) return 0.0;
+
+    float rayW = 1.0 / lerp(1.0 / a.w, 1.0 / b.w, along);
+    return rayW > sceneW * 1.01 + 0.02 ? coverage * 0.15 : coverage;
+}
+
+// The lowest surface in the lower part of the screen
+float GroundHeight(float3 camera, float2 screenDims)
+{
+    float groundZ = camera.z - 1.6;
+    bool isGroundFound = false;
+    for (uint g = 0; g < 5; ++g)
+    {
+        float2 groundUV = float2(0.1 + 0.2 * float(g), 0.9);
+        float groundDepth = PassSrg::m_depthTexture.Load(int3(groundUV * screenDims, 0));
+        if (groundDepth <= 0.0) continue;
+        float z = WorldPositionFromDepth(PassSrg::m_invViewProj, groundUV, groundDepth).z;
+        groundZ = isGroundFound ? min(groundZ, z) : z;
+        isGroundFound = true;
+    }
+    return groundZ;
+}
+
+// The layer of probes just above that
+int ShownLayer(float groundZ, uint level)
+{
+    float firstZ = ProbePosition(uint3(0, 0, 0), level, PassSrg::m_probeSpacing, PassSrg::m_volumeOrigin).z;
+    float strideZ = ProbeStride(level, PassSrg::m_probeSpacing).z;
+    return clamp(int(ceil((groundZ + 0.05 - firstZ) / strideZ)), 0, int(ProbeCount(level).z) - 1);
+}
+
+// Draws the selected cascade's rays in the scene, over the distances that cascade covers.
+// Orange = hit, drawn up to the hit point. Blue = no hit. Yellow dots = probes.
+float4 RayOverlay(float2 pixelPos, float2 screenDims)
+{
+    float2 uv = pixelPos / screenDims;
+    float depth = PassSrg::m_depthTexture.Load(int3(pixelPos, 0));
+    float sceneW = 1000000.0;
+    if (depth > 0.0) sceneW = mul(PassSrg::m_viewProj, float4(WorldPositionFromDepth(PassSrg::m_invViewProj, uv, depth), 1.0)).w;
+
+    float3 camera = PassSrg::m_cameraPosition;
+    float3 viewDir = normalize(WorldPositionFromDepth(PassSrg::m_invViewProj, uv, 0.5) - camera);
+    float3 forward = normalize(WorldPositionFromDepth(PassSrg::m_invViewProj, float2(0.5, 0.5), 0.5) - camera);
+
+    // One layer of probes, just above the lowest surface in the lower part of the screen: a block of them for short rays,
+    // a single probe for long ones. Levels with many rays only show some of them.
+    uint level = PassSrg::m_cascadeLevel;
+    int blockRadius = level == 0 ? 6 : (level == 1 ? 1 : 0);
+    int blockStep = level == 0 ? 2 : 1;
+    uint tile = RayTileSize(level);
+    uint shownPerSide = min(tile, 16);
+    uint rayStep = tile / shownPerSide;
+    int3 lastProbe = int3(ProbeCount(level)) - 1;
+    float3 stride = ProbeStride(level, PassSrg::m_probeSpacing);
+    float3 firstProbe = ProbePosition(uint3(0, 0, 0), level, PassSrg::m_probeSpacing, PassSrg::m_volumeOrigin);
+    float groundZ = GroundHeight(camera, screenDims);
+    float3 focus = float3(camera.xy + forward.xy / max(length(forward.xy), 0.001) * 3.0, groundZ);
+    int3 focusProbe = int3(round((focus - firstProbe) / stride));
+    focusProbe.z = ShownLayer(groundZ, level);
+    focusProbe = clamp(focusProbe, int3(0, 0, 0), lastProbe);
+
+    float missCoverage = 0.0;
+    float hitCoverage = 0.0;
+    for (int y = -blockRadius; y <= blockRadius; ++y)
+    {
+        for (int x = -blockRadius; x <= blockRadius; ++x)
+        {
+            int3 probe = focusProbe + int3(x, y, 0) * blockStep;
+            if (any(probe < 0) || any(probe > lastProbe)) continue;
+            float3 probePos = firstProbe + float3(probe) * stride;
+
+            // Skip probes whose rays can't reach this pixel
+            float3 toProbe = probePos - camera;
+            float reach = PassSrg::m_intervalEnd * 1.05 + 0.01 * length(toProbe);
+            if (length(cross(toProbe, viewDir)) > reach) continue;
+
+            float4 clipStart = mul(PassSrg::m_viewProj, float4(probePos, 1.0));
+            uint2 tileOrigin = ProbeTileOrigin(uint3(probe), level);
+            for (uint i = 0; i < shownPerSide * shownPerSide; ++i)
+            {
+                uint2 ray = uint2(i % shownPerSide, i / shownPerSide) * rayStep + rayStep / 2;
+                float4 clipStep = mul(PassSrg::m_viewProj, float4(ProbeRayDirection(ray, tile), 0.0));
+
+                // Light merged in from the cascades beyond this one doesn't count as a hit
+                float alpha = PassSrg::m_cascade.Load(int3(tileOrigin + ray, 0)).a;
+                bool hit = alpha >= RayHit;
+                float to = hit ? alpha - RayHit : PassSrg::m_intervalEnd;
+                float coverage = RayCoverage(clipStart, clipStep, PassSrg::m_intervalStart, to, pixelPos, screenDims, sceneW);
+                if (hit) hitCoverage = max(hitCoverage, coverage);
+                else missCoverage = max(missCoverage, coverage);
+            }
+        }
+    }
+
+    // Probe nearest to where this pixel looks through that layer
+    float probeCoverage = 0.0;
+    float layerZ = firstProbe.z + float(focusProbe.z) * stride.z;
+    float planeDistance = (layerZ - camera.z) / (abs(viewDir.z) > 0.0001 ? viewDir.z : 0.0001);
+    if (planeDistance > 0.0)
+    {
+        float2 probeCoord = round((camera.xy + viewDir.xy * planeDistance - firstProbe.xy) / stride.xy);
+        if (all(probeCoord >= 0.0) && all(probeCoord <= float2(lastProbe.xy)))
+        {
+            float4 clipPos = mul(PassSrg::m_viewProj, float4(firstProbe.xy + probeCoord * stride.xy, layerZ, 1.0));
+            float radius = clamp(12.0 / clipPos.w, 1.2, 6.0);
+            probeCoverage = saturate(radius + 0.5 - distance(pixelPos, NdcToUV(clipPos.xy / clipPos.w) * screenDims));
+            if (clipPos.w > sceneW * 1.01 + 0.02) probeCoverage *= 0.15;
+        }
+    }
+
+    float4 color = float4(0.2, 0.6, 1.0, missCoverage * 0.7);
+    color = lerp(color, float4(1.0, 0.4, 0.05, 1.0), hitCoverage);
+    return lerp(color, float4(1.0, 0.85, 0.1, 1.0), probeCoverage);
+}
+
+PSOutput MainPS(VSOutput IN)
+{
+    PSOutput OUT;
+    uint2 pixel = uint2(IN.m_position.xy);
+
+    uint2 screenDims;
+    PassSrg::m_depthTexture.GetDimensions(screenDims.x, screenDims.y);
+
+    if (PassSrg::m_debugView <= ViewLastCascade)
+    {
+        // Panel in the top left corner. The cascade's rays are drawn over the rest of the scene.
+        uint level = PassSrg::m_cascadeLevel;
+        uint2 panelDims = ProbeCount(level).xy * RayTileSize(level);
+        if (PassSrg::m_showPanel != 0 && PassSrg::m_debugView <= PassSrg::m_cascadeCount && all(pixel < panelDims))
+        {
+            float groundZ = GroundHeight(PassSrg::m_cameraPosition, float2(screenDims));
+            OUT.m_color = float4(PanelColor(pixel, uint3(0, 0, ShownLayer(groundZ, level))), 1.0);
+        }
+        else
+        {
+            if (PassSrg::m_debugView > PassSrg::m_cascadeCount) discard;
+            OUT.m_color = RayOverlay(IN.m_position.xy, float2(screenDims));
+        }
+    }
+    else if (PassSrg::m_debugView == ViewResolve)
+    {
+        OUT.m_color = float4(DisplayColor(PassSrg::m_resolvedGI.Load(int3(pixel, 0)).rgb), 1.0);
+    }
+    else
+    {
+        OUT.m_color = float4(WorldGridColor(IN.m_texCoord, pixel), 1.0);
+    }
+    return OUT;
 }
