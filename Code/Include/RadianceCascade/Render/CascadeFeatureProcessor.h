@@ -1,24 +1,23 @@
 #pragma once
-
 #include <RadianceCascade/RadianceCascadeFeatureProcessorInterface.h>
-#include <RadianceCascade/Render/CascadeCommon.h>   // defines MaxCascadeLevels
+#include <RadianceCascade/Render/ProbeGrid.h>
 #include <Atom/RPI.Public/Image/AttachmentImage.h>
 #include <AzCore/Math/Transform.h>
-#include <AzCore/Math/Matrix4x4.h>
-#include <AzCore/Name/Name.h>
-
-namespace AZ::RPI { class RenderPipeline; }
+#include <AzCore/std/chrono/chrono.h>
+#include <AzCore/std/containers/array.h>
+#include <AzCore/std/containers/vector.h>
+#include <AzCore/std/smart_ptr/unique_ptr.h>
 
 namespace RadianceCascade
 {
-    class CascadeFeatureProcessor final : public RadianceCascadeFeatureProcessorInterface
+    class CascadeFeatureProcessor final 
+        : public RadianceCascadeFeatureProcessorInterface
     {
     public:
         AZ_RTTI(CascadeFeatureProcessor, "{A3F7C29E-9B2D-4A1E-8F5E-6D7C1234ABCD}", RadianceCascadeFeatureProcessorInterface);
         AZ_CLASS_ALLOCATOR(CascadeFeatureProcessor, AZ::SystemAllocator);
 
         static void Reflect(AZ::ReflectContext* context);
-        CascadeFeatureProcessor() = default;
 
         void Activate() override;
         void Deactivate() override;
@@ -26,56 +25,97 @@ namespace RadianceCascade
         void Render(const FeatureProcessor::RenderPacket& packet) override;
         void AddRenderPasses(AZ::RPI::RenderPipeline* renderPipeline) override;
 
-        // Interface getters
-        AZ::Data::Instance<AZ::RPI::Image> GetProbeSHBuffer(uint32_t cascadeLevel) const override;
-        AZ::Data::Instance<AZ::RPI::Image> GetProbeOctahedralMap() const override;
-        const AZStd::array<uint32_t, MaxCascadeLevels>& GetActiveProbeCounts() const override;
-        InjectionMode GetInjectionMode() const override;
-        void ResetAllProbes() override;
-        void SetCameraTransform(const AZ::Transform& worldTransform) override;
-        void SetConfiguration(const RadianceCascadeComponentConfig& config) override;
+        void Enable() override;
+        void Disable() override;
 
-        // FP-owned persistent images
-        AZ::Data::Instance<AZ::RPI::AttachmentImage> GetProbeSHAttachment(uint32_t level) const { return m_probeAttachments[level]; }
-        AZ::Data::Instance<AZ::RPI::AttachmentImage> GetProbeHistoryAttachment(uint32_t level) const { return m_probeHistoryAttachments[level]; }
-        AZ::Data::Instance<AZ::RPI::AttachmentImage> GetDiffuseGIOutput() const { return m_diffuseGIOutput; }
-        AZ::Data::Instance<AZ::RPI::AttachmentImage> GetResolvedDepthImage() const { return m_resolvedDepthImage; }
+        const CascadeLevel& GetLevel(uint32_t i) const override;
+        AZ::Data::Instance<AZ::RPI::AttachmentImage> GetRadianceImage(uint32_t i) const override;
+
+        float GetProbeSpacing() const;
+
+        //! The light cooked into world space (see CascadeCook.azsl). It wraps around, like a tiled texture.
+        AZ::Data::Instance<AZ::RPI::AttachmentImage> GetWorldImage(uint32_t i) const { return m_worldImages[i]; }
+        AZ::Vector3 GetWorldExtent() const;
+        AZ::Vector3 GetWindowMin() const;
+        AZ::Vector3 GetWindowMax() const;
+        int32_t GetWorldBricksXY() const { return m_worldBricksXY; }
+        float GetRefreshRadius() const;
+
+        //! The volume being traced and cooked this frame. Not every frame has one.
+        bool IsTracing() const { return m_isTracing; }
+        AZ::Vector3 GetVolumeOrigin() const;
+        AZStd::array<uint32_t, 3> GetVolumeTexel() const;
+
+        //! The camera's own volume when it was last traced. The debug views show this one, from a copy of its cascade.
+        AZ::Vector3 GetCameraVolumeOrigin() const;
+        bool IsTracingCamera() const { return m_isTracing && m_wasCameraTraced; }
+        AZ::Data::Instance<AZ::RPI::AttachmentImage> GetDebugImage() const { return m_debugImage; }
+
+        //! Bricks whose stored light has to be emptied, because they moved to another place in the world
+        using ClearMask = AZStd::array<uint32_t, 8>;
+        const ClearMask& GetClearMask() const { return m_clearMask; }
+        bool IsClearing() const { return m_isClearing; }
+        void OnWorldCleared() { m_wasCleared = true; }
+
+        //! Number of cascades in the pass chain, from r_rc_cascadeCount clamped to [1, MaxCascadeLevels]
+        uint32_t GetCascadeCount() const { return m_cascadeCount; }
+
+        //! The cascade bound to the debug pass, from r_rc_debugView
+        uint32_t GetDebugCascade() const { return m_debugCascade; }
 
     private:
-        void AllocateProbeBuffers();
-        void UpdateClipmap();
-        void ScheduleProbeUpdates();
-        void UpdateViewProjectionMatrix();
+        //! Reads the CVars. Returns true if the pass chain has to be rebuilt.
+        bool UpdateSettings();
+        void AllocateResources();
+        void ReleaseResources();
+        void MarkPipelinesForRebuild();
 
-        // CVar mirrors
-        int32_t m_injectionModeCVar = 0;
-        float m_temporalBlendWeight = 0.08f;
-        uint32_t m_probesPerFrame = 64;
-        bool m_resetRequested = false;
+        struct Brick
+        {
+            int32_t m_x = INT32_MIN;
+            int32_t m_y = 0;
+            int32_t m_z = 0;
+            bool operator==(const Brick& other) const { return m_x == other.m_x && m_y == other.m_y && m_z == other.m_z; }
+        };
+        AZ::Vector3 GetBrickSize() const;
+        Brick BrickAt(const AZ::Vector3& position) const;
+        uint32_t SlotIndex(const Brick& brick) const;
+        void ResetWorld();
+        //! Moves the window with the camera and picks the volume to trace this frame
+        void ScheduleUpdates();
 
-        AZ::Transform m_cameraTransform;
-        AZStd::array<AZ::Vector3, MaxCascadeLevels> m_clipmapOrigins;
-        AZStd::array<AZ::Vector3, MaxCascadeLevels> m_clipmapCellSizes;
+        bool m_isEnabled = false;    // A Radiance Cascade component is active
+        bool m_isSwitchedOn = true; // r_rc_mode is not 0
+        uint32_t m_cascadeCount = MaxCascadeLevels;
+        uint32_t m_debugCascade = 0;
+        AZStd::unique_ptr<ProbeGrid> m_probeGrid;
+        AZStd::array<CascadeLevel, MaxCascadeLevels> m_levels;
+        AZStd::array<AZ::Data::Instance<AZ::RPI::AttachmentImage>, MaxCascadeLevels> m_radianceImages;
 
-        // Current and history probe attachments
-        AZStd::array<AZ::Data::Instance<AZ::RPI::AttachmentImage>, MaxCascadeLevels> m_probeAttachments;
-        AZStd::array<AZ::Data::Instance<AZ::RPI::AttachmentImage>, MaxCascadeLevels> m_probeHistoryAttachments;
+        AZStd::array<AZ::Data::Instance<AZ::RPI::AttachmentImage>, WorldImageCount> m_worldImages;
+        AZStd::vector<Brick> m_worldSlots;
 
-        AZ::Data::Instance<AZ::RPI::AttachmentImage> m_diffuseGIOutput;
-        AZ::Data::Instance<AZ::RPI::AttachmentImage> m_resolvedDepthImage;
-
-        AZStd::array<uint32_t, MaxCascadeLevels> m_activeProbes = {};
-        bool m_historyValid = false;
-
-        RadianceCascadeComponentConfig m_config;
-
-        AZ::Matrix4x4 m_viewProjMatrix = AZ::Matrix4x4::CreateIdentity();
-        AZ::Vector3 m_sunDirection   = AZ::Vector3(0.5f, -1.0f, 0.3f).GetNormalized();
-        AZ::Vector3 m_sunColor       = AZ::Vector3(1.0f, 0.95f, 0.8f);
-        float m_sunIntensity         = 4.0f;
-        float m_ambientIntensity     = 0.1f;
-
-        // Static sizes for probe images (L0: 144x16x16, L1: 72x8x8, L2: 36x4x4)
-        static const AZ::RHI::Size ProbeImageSizes[MaxCascadeLevels];
+        // Overlapping volumes around the camera that together cover the refresh radius
+        struct RefreshTile
+        {
+            AZStd::array<int32_t, 3> m_offset; // From the camera's volume, in probes
+            double m_updateTime = -1.0;
+        };
+        AZStd::vector<RefreshTile> m_refreshTiles; // The first one is the camera's volume
+        AZStd::chrono::steady_clock::time_point m_startTime = AZStd::chrono::steady_clock::now();
+        AZ::Transform m_lastCamera = AZ::Transform::CreateIdentity();
+        Brick m_cameraBrick;
+        AZ::Data::Instance<AZ::RPI::AttachmentImage> m_debugImage;
+        uint32_t m_debugImageLevel = 0;
+        AZStd::array<int32_t, 3> m_cameraVolumeProbe = {};
+        AZStd::array<int32_t, 3> m_volumeProbe = {}; // World index of the traced volume's first probe
+        ClearMask m_clearMask = {};
+        int32_t m_worldBricksXY = 0;
+        float m_worldSpacing = 0.0f;
+        float m_tileRadius = 0.0f;
+        bool m_wasCameraTraced = false;
+        bool m_isTracing = false;
+        bool m_isClearing = false;
+        bool m_wasCleared = false;
     };
 }

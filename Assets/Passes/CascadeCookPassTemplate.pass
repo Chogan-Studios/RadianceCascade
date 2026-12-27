@@ -1,0 +1,66 @@
+{
+    "Type": "JsonSerialization",
+    "Version": 1,
+    "ClassName": "PassAsset",
+    "ClassData": {
+        "PassTemplate": {
+            "Name": "CascadeCookPassTemplate",
+            "PassClass": "CascadeWorldPass",
+            "Slots": [
+                {
+                    "Name": "WorldPosX",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_worldPosX"
+                },
+                {
+                    "Name": "WorldNegX",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_worldNegX"
+                },
+                {
+                    "Name": "WorldPosY",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_worldPosY"
+                },
+                {
+                    "Name": "WorldNegY",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_worldNegY"
+                },
+                {
+                    "Name": "WorldPosZ",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_worldPosZ"
+                },
+                {
+                    "Name": "WorldNegZ",
+                    "SlotType": "InputOutput",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_worldNegZ"
+                },
+                {
+                    "Name": "Cascade0",
+                    "SlotType": "Input",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_cascade0"
+                }
+            ],
+            "ImageAttachments": [],
+            "Connections": [],
+            "PassData": {
+                "$type": "ComputePassData",
+                "ShaderAsset": {
+                    "FilePath": "Shaders/World/CascadeCook.shader"
+                },
+                "ThreadCountX": 64,
+                "ThreadCountY": 64,
+                "ThreadCountZ": 16
+            }
+        }
+    }
+}

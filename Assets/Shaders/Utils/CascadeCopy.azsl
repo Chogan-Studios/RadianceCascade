@@ -1,0 +1,19 @@
+#include <Atom/Features/SrgSemantics.azsli>
+
+// Keeps a copy of a cascade around the camera for the debug views, while other parts of the world are being traced.
+
+ShaderResourceGroup PassSrg : SRG_PerPass
+{
+    RWTexture2D<float4> m_target;
+    Texture2D<float4>   m_source;
+}
+
+[numthreads(8, 8, 1)]
+void MainCS(uint3 threadId : SV_DispatchThreadID)
+{
+    uint2 dims;
+    PassSrg::m_target.GetDimensions(dims.x, dims.y);
+    if (any(threadId.xy >= dims)) return;
+
+    PassSrg::m_target[threadId.xy] = PassSrg::m_source.Load(int3(threadId.xy, 0));
+}

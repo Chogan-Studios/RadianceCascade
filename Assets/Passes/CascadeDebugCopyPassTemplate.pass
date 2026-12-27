@@ -1,0 +1,35 @@
+{
+    "Type": "JsonSerialization",
+    "Version": 1,
+    "ClassName": "PassAsset",
+    "ClassData": {
+        "PassTemplate": {
+            "Name": "CascadeDebugCopyPassTemplate",
+            "PassClass": "CascadeWorldPass",
+            "Slots": [
+                {
+                    "Name": "Target",
+                    "SlotType": "Output",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_target"
+                },
+                {
+                    "Name": "Source",
+                    "SlotType": "Input",
+                    "ScopeAttachmentUsage": "Shader",
+                    "ShaderInputName": "m_source"
+                }
+            ],
+            "ImageAttachments": [],
+            "Connections": [],
+            "PassData": {
+                "$type": "ComputePassData",
+                "ShaderAsset": {
+                    "FilePath": "Shaders/Utils/CascadeCopy.shader"
+                },
+                "FullscreenDispatch": true,
+                "FullscreenSizeSourceSlotName": "Target"
+            }
+        }
+    }
+}

@@ -1,0 +1,2926 @@
+{
+    "ContainerEntity": {
+        "Id": "Entity_[1146574390643]",
+        "Name": "Level",
+        "Components": {
+            "Component_[10641544592923449938]": {
+                "$type": "EditorInspectorComponent",
+                "Id": 10641544592923449938
+            },
+            "Component_[12039882709170782873]": {
+                "$type": "EditorOnlyEntityComponent",
+                "Id": 12039882709170782873
+            },
+            "Component_[12265484671603697631]": {
+                "$type": "EditorPendingCompositionComponent",
+                "Id": 12265484671603697631
+            },
+            "Component_[14126657869720434043]": {
+                "$type": "EditorEntitySortComponent",
+                "Id": 14126657869720434043,
+                "Child Entity Order": [
+                    "Entity_[1176639161715]"
+                ]
+            },
+            "Component_[15230859088967841193]": {
+                "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                "Id": 15230859088967841193,
+                "Parent Entity": ""
+            },
+            "Component_[16239496886950819870]": {
+                "$type": "EditorDisabledCompositionComponent",
+                "Id": 16239496886950819870
+            },
+            "Component_[5688118765544765547]": {
+                "$type": "EditorEntityIconComponent",
+                "Id": 5688118765544765547
+            },
+            "Component_[7247035804068349658]": {
+                "$type": "EditorPrefabComponent",
+                "Id": 7247035804068349658
+            },
+            "Component_[9307224322037797205]": {
+                "$type": "EditorLockComponent",
+                "Id": 9307224322037797205
+            },
+            "Component_[9562516168917670048]": {
+                "$type": "EditorVisibilityComponent",
+                "Id": 9562516168917670048
+            },
+            "LocalViewBookmarkComponent": {
+                "$type": "LocalViewBookmarkComponent",
+                "Id": 15646370697722364603,
+                "LocalBookmarkFileName": "Default_16934136868968486.setreg"
+            }
+        }
+    },
+    "Entities": {
+        "Entity_[1155164325235]": {
+            "Id": "Entity_[1155164325235]",
+            "Name": "Sun",
+            "Components": {
+                "Component_[13620450453324765907]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 13620450453324765907
+                },
+                "Component_[2134313378593666258]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 2134313378593666258
+                },
+                "Component_[234010807770404186]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 234010807770404186
+                },
+                "Component_[2970359110423865725]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 2970359110423865725
+                },
+                "Component_[3722854130373041803]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3722854130373041803
+                },
+                "Component_[5992533738676323195]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 5992533738676323195
+                },
+                "Component_[7378860763541895402]": {
+                    "$type": "AZ::Render::EditorDirectionalLightComponent",
+                    "Id": 7378860763541895402,
+                    "Controller": {
+                        "Configuration": {
+                            "Intensity": 1.0,
+                            "CameraEntityId": "",
+                            "ShadowFilterMethod": 1
+                        }
+                    }
+                },
+                "Component_[7892834440890947578]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 7892834440890947578,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0,
+                            0.0,
+                            14.0
+                        ],
+                        "Rotate": [
+                            -48.0,
+                            0.0,
+                            -35.0
+                        ]
+                    }
+                },
+                "Component_[8599729549570828259]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 8599729549570828259
+                },
+                "Component_[952797371922080273]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 952797371922080273
+                }
+            }
+        },
+        "Entity_[1159459292531]": {
+            "Id": "Entity_[1159459292531]",
+            "Name": "Ground",
+            "Components": {
+                "Component_[12260880513256986252]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 12260880513256986252
+                },
+                "Component_[13711420870643673468]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 13711420870643673468
+                },
+                "Component_[138002849734991713]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 138002849734991713
+                },
+                "Component_[16578565737331764849]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 16578565737331764849,
+                    "Parent Entity": "Entity_[1176639161715]"
+                },
+                "Component_[16919232076966545697]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 16919232076966545697
+                },
+                "Component_[4228479570410194639]": {
+                    "$type": "EditorStaticRigidBodyComponent",
+                    "Id": 4228479570410194639
+                },
+                "Component_[5182430712893438093]": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 5182430712893438093
+                },
+                "Component_[5245524694917323904]": {
+                    "$type": "EditorColliderComponent",
+                    "Id": 5245524694917323904,
+                    "ColliderConfiguration": {
+                        "Position": [
+                            0.0,
+                            0.0,
+                            -0.5
+                        ],
+                        "MaterialSlots": {
+                            "Slots": [
+                                {
+                                    "Name": "Entire object"
+                                }
+                            ]
+                        }
+                    },
+                    "ShapeConfiguration": {
+                        "ShapeType": 1,
+                        "Box": {
+                            "Configuration": [
+                                512.0,
+                                512.0,
+                                1.0
+                            ]
+                        }
+                    },
+                    "DebugDrawSettings": {
+                        "LocallyEnabled": false
+                    }
+                },
+                "Component_[5675108321710651991]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 5675108321710651991,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{81CF732F-5CEE-5073-8ECB-AC51655FCEBC}",
+                                    "subId": 277889906
+                                },
+                                "assetHint": "objects/groundplane/groundplane_512x512m.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[5681893399601237518]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 5681893399601237518
+                },
+                "Component_[592692962543397545]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 592692962543397545
+                },
+                "Component_[7090012899106946164]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 7090012899106946164
+                },
+                "Component_[9410832619875640998]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 9410832619875640998
+                }
+            }
+        },
+        "Entity_[1163754259827]": {
+            "Id": "Entity_[1163754259827]",
+            "Name": "Camera",
+            "Components": {
+                "Component_[11895140916889160460]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 11895140916889160460
+                },
+                "Component_[16880285896855930892]": {
+                    "$type": "{CA11DA46-29FF-4083-B5F6-E02C3A8C3A3D} EditorCameraComponent",
+                    "Id": 16880285896855930892,
+                    "Controller": {
+                        "Configuration": {
+                            "Field of View": 55.0
+                        }
+                    }
+                },
+                "Component_[17187464423780271193]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 17187464423780271193
+                },
+                "Component_[17495696818315413311]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 17495696818315413311
+                },
+                "Component_[18086214374043522055]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 18086214374043522055,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0,
+                            -8.0,
+                            1.7
+                        ],
+                        "Rotate": [
+                            -4.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[2654521436129313160]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 2654521436129313160
+                },
+                "Component_[5265045084611556958]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 5265045084611556958
+                },
+                "Component_[7169798125182238623]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 7169798125182238623
+                },
+                "Component_[7255796294953281766]": {
+                    "$type": "GenericComponentWrapper",
+                    "Id": 7255796294953281766,
+                    "m_template": {
+                        "$type": "FlyCameraInputComponent"
+                    }
+                },
+                "Component_[8866210352157164042]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 8866210352157164042
+                },
+                "Component_[9129253381063760879]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 9129253381063760879
+                }
+            }
+        },
+        "Entity_[1172344194419]": {
+            "Id": "Entity_[1172344194419]",
+            "Name": "Shader Ball",
+            "Components": {
+                "Component_[10789351944715265527]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 10789351944715265527
+                },
+                "Component_[12037033284781049225]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 12037033284781049225
+                },
+                "Component_[13759153306105970079]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 13759153306105970079
+                },
+                "Component_[14135560884830586279]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 14135560884830586279
+                },
+                "Component_[16247165675903986673]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 16247165675903986673
+                },
+                "Component_[18082433625958885247]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 18082433625958885247
+                },
+                "Component_[6472623349872972660]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 6472623349872972660,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            1.4,
+                            -2.6,
+                            0.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            200.0
+                        ]
+                    }
+                },
+                "Component_[6495255223970673916]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 6495255223970673916,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{FD340C30-755C-5911-92A3-19A3F7A77931}",
+                                    "subId": 281415304
+                                },
+                                "assetHint": "objects/shaderball/shaderball_default_1m.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[8550141614185782969]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 8550141614185782969
+                },
+                "Component_[9439770997198325425]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 9439770997198325425
+                }
+            }
+        },
+        "Entity_[1176639161715]": {
+            "Id": "Entity_[1176639161715]",
+            "Name": "Atom Default Environment",
+            "Components": {
+                "Component_[10757302973393310045]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 10757302973393310045,
+                    "Parent Entity": "Entity_[1146574390643]"
+                },
+                "Component_[14505817420424255464]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 14505817420424255464,
+                    "ComponentOrderEntryArray": [
+                        {
+                            "ComponentId": 10757302973393310045
+                        }
+                    ]
+                },
+                "Component_[14988041764659020032]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 14988041764659020032
+                },
+                "Component_[15900837685796817138]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 15900837685796817138
+                },
+                "Component_[3298767348226484884]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3298767348226484884
+                },
+                "Component_[4076975109609220594]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 4076975109609220594
+                },
+                "Component_[5679760548946028854]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 5679760548946028854
+                },
+                "Component_[5855590796136709437]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 5855590796136709437,
+                    "Child Entity Order": [
+                        "Entity_[1155164325235]",
+                        "Entity_[1180934129011]",
+                        "Entity_[1163754259827]",
+                        "Entity_[1159459292531]",
+                        "Entity_[1172344194419]",
+                        "Entity_[8743514861359412280]",
+                        "Entity_[5216389816265151663]",
+                        "Entity_[5168461299025127992]",
+                        "Entity_[8518243419786437073]",
+                        "Entity_[1522506846602041576]",
+                        "Entity_[635226243327876970]",
+                        "Entity_[8676951697430228743]",
+                        "Entity_[1263920770517299545]",
+                        "Entity_[2601352001615420613]",
+                        "Entity_[6278197369463281811]",
+                        "Entity_[8753507428236005788]",
+                        "Entity_[1330249278484056478]",
+                        "Entity_[5930863373272321707]",
+                        "Entity_[1800904399506923914]",
+                        "Entity_[6670678159914376967]",
+                        "Entity_[7699276455179094763]",
+                        "Entity_[784241815101884909]",
+                        "Entity_[7373767063970245825]",
+                        "Entity_[7695090839185975302]",
+                        "Entity_[7163005203744196268]",
+                        "Entity_[525095731752997215]",
+                        "Entity_[4687913261617868547]",
+                        "Entity_[2915399237975221939]",
+                        "Entity_[6887926665045698661]"
+                    ]
+                },
+                "Component_[9277695270015777859]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 9277695270015777859
+                },
+                "EditorRadianceCascadeComponent": {
+                    "$type": "EditorRadianceCascadeComponent",
+                    "Id": 1234567890123
+                }
+            }
+        },
+        "Entity_[1180934129011]": {
+            "Id": "Entity_[1180934129011]",
+            "Name": "Global Sky",
+            "Components": {
+                "Component_[11231930600558681245]": {
+                    "$type": "AZ::Render::EditorHDRiSkyboxComponent",
+                    "Id": 11231930600558681245,
+                    "Controller": {
+                        "Configuration": {
+                            "CubemapAsset": {
+                                "assetId": {
+                                    "guid": "{215E47FD-D181-5832-B1AB-91673ABF6399}",
+                                    "subId": 1000
+                                },
+                                "assetHint": "lightingpresets/highcontrast/goegap_4k_skyboxcm.exr.streamingimage"
+                            }
+                        }
+                    }
+                },
+                "Component_[1428633914413949476]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 1428633914413949476
+                },
+                "Component_[14936200426671614999]": {
+                    "$type": "AZ::Render::EditorImageBasedLightComponent",
+                    "Id": 14936200426671614999,
+                    "Controller": {
+                        "Configuration": {
+                            "diffuseImageAsset": {
+                                "assetId": {
+                                    "guid": "{3FD09945-D0F2-55C8-B9AF-B2FD421FE3BE}",
+                                    "subId": 3000
+                                },
+                                "assetHint": "lightingpresets/highcontrast/goegap_4k_iblglobalcm_ibldiffuse.exr.streamingimage"
+                            },
+                            "specularImageAsset": {
+                                "assetId": {
+                                    "guid": "{3FD09945-D0F2-55C8-B9AF-B2FD421FE3BE}",
+                                    "subId": 2000
+                                },
+                                "assetHint": "lightingpresets/highcontrast/goegap_4k_iblglobalcm_iblspecular.exr.streamingimage"
+                            }
+                        }
+                    }
+                },
+                "Component_[14994774102579326069]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 14994774102579326069
+                },
+                "Component_[15417479889044493340]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 15417479889044493340
+                },
+                "Component_[15826613364991382688]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 15826613364991382688
+                },
+                "Component_[1665003113283562343]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 1665003113283562343
+                },
+                "Component_[3704934735944502280]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 3704934735944502280
+                },
+                "Component_[5698542331457326479]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 5698542331457326479
+                },
+                "Component_[6644513399057217122]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 6644513399057217122,
+                    "Parent Entity": "Entity_[1176639161715]"
+                },
+                "Component_[931091830724002070]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 931091830724002070
+                }
+            }
+        },
+        "Entity_[8743514861359412280]": {
+            "Id": "Entity_[8743514861359412280]",
+            "Name": "Near crate orange",
+            "Components": {
+                "Component_[3642603982383516983]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3642603982383516983
+                },
+                "Component_[446363681616962640]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 446363681616962640
+                },
+                "Component_[7575918311415852851]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 7575918311415852851
+                },
+                "Component_[869196408185819179]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 869196408185819179
+                },
+                "Component_[5376270654777870840]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 5376270654777870840
+                },
+                "Component_[8391539026135319669]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 8391539026135319669
+                },
+                "Component_[1981241222855773941]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 1981241222855773941,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -0.75,
+                            -4.0,
+                            0.225
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            20.0
+                        ]
+                    }
+                },
+                "Component_[793723338049442008]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 793723338049442008,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[3857957380441106266]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 3857957380441106266
+                },
+                "Component_[2220724388333390735]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 2220724388333390735
+                },
+                "Component_[5083513832886728665]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.45,
+                        0.45,
+                        0.45
+                    ],
+                    "Id": 5083513832886728665
+                },
+                "Component_[546198181100374566]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{0BA266DB-F0F9-5548-A9A1-0B852BFE5186}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_orange.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 546198181100374566
+                }
+            }
+        },
+        "Entity_[5216389816265151663]": {
+            "Id": "Entity_[5216389816265151663]",
+            "Name": "Near crate blue",
+            "Components": {
+                "Component_[8739681121152269347]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 8739681121152269347
+                },
+                "Component_[5817497446257569881]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 5817497446257569881
+                },
+                "Component_[5378197318101497525]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 5378197318101497525
+                },
+                "Component_[571576685538020777]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 571576685538020777
+                },
+                "Component_[5401666402170143951]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 5401666402170143951
+                },
+                "Component_[458380681191578132]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 458380681191578132
+                },
+                "Component_[2040119943687723724]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 2040119943687723724,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.55,
+                            -3.5,
+                            0.175
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            -15.0
+                        ]
+                    }
+                },
+                "Component_[5135327459162675120]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 5135327459162675120,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[1229320887535867595]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 1229320887535867595
+                },
+                "Component_[3866875329656804758]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 3866875329656804758
+                },
+                "Component_[4987947095633979044]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.35,
+                        0.35,
+                        0.35
+                    ],
+                    "Id": 4987947095633979044
+                },
+                "Component_[5266749391392088512]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{B91B2228-9A4A-5682-897E-7E4C6F0FC69B}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_blue.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 5266749391392088512
+                }
+            }
+        },
+        "Entity_[5168461299025127992]": {
+            "Id": "Entity_[5168461299025127992]",
+            "Name": "Near crate white",
+            "Components": {
+                "Component_[6291364617955584047]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 6291364617955584047
+                },
+                "Component_[951521141494289803]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 951521141494289803
+                },
+                "Component_[5269430586848198545]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 5269430586848198545
+                },
+                "Component_[1733804360746816839]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 1733804360746816839
+                },
+                "Component_[899638452777906691]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 899638452777906691
+                },
+                "Component_[6569062526259002153]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 6569062526259002153
+                },
+                "Component_[5206378733842821175]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 5206378733842821175,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -0.2,
+                            -3.1,
+                            0.35
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            35.0
+                        ]
+                    }
+                },
+                "Component_[5710355792684156340]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 5710355792684156340,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[4579615535636952543]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 4579615535636952543
+                },
+                "Component_[4905253631570555220]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 4905253631570555220
+                },
+                "Component_[7169670181184942206]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.3,
+                        0.3,
+                        0.7
+                    ],
+                    "Id": 7169670181184942206
+                },
+                "Component_[4295419225162543855]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 4295419225162543855
+                }
+            }
+        },
+        "Entity_[8518243419786437073]": {
+            "Id": "Entity_[8518243419786437073]",
+            "Name": "Pavilion pillar",
+            "Components": {
+                "Component_[3336008623725372464]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3336008623725372464
+                },
+                "Component_[2292330809929238445]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 2292330809929238445
+                },
+                "Component_[1659055622473315367]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 1659055622473315367
+                },
+                "Component_[7193658794469477524]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 7193658794469477524
+                },
+                "Component_[755979243648949243]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 755979243648949243
+                },
+                "Component_[2770309333409590959]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2770309333409590959
+                },
+                "Component_[4567642340712892193]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 4567642340712892193,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -2.4,
+                            0.0,
+                            1.4
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[3169004053502853831]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 3169004053502853831,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[4140764760356646176]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 4140764760356646176
+                },
+                "Component_[5617655581780003336]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 5617655581780003336
+                },
+                "Component_[676158860162186552]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.35,
+                        0.35,
+                        2.8
+                    ],
+                    "Id": 676158860162186552
+                },
+                "Component_[4722746986845966096]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 4722746986845966096
+                }
+            }
+        },
+        "Entity_[1522506846602041576]": {
+            "Id": "Entity_[1522506846602041576]",
+            "Name": "Pavilion pillar",
+            "Components": {
+                "Component_[3155907980451020031]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3155907980451020031
+                },
+                "Component_[8608898349202863445]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 8608898349202863445
+                },
+                "Component_[3890480827254124418]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 3890480827254124418
+                },
+                "Component_[8874059910062537879]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 8874059910062537879
+                },
+                "Component_[716922548047491536]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 716922548047491536
+                },
+                "Component_[5148340311210158750]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 5148340311210158750
+                },
+                "Component_[7279109122492486642]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 7279109122492486642,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -2.4,
+                            4.0,
+                            1.4
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[7548977337931780183]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 7548977337931780183,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[3138075042405433804]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 3138075042405433804
+                },
+                "Component_[3230825567175925903]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 3230825567175925903
+                },
+                "Component_[4582016402548793293]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.35,
+                        0.35,
+                        2.8
+                    ],
+                    "Id": 4582016402548793293
+                },
+                "Component_[7351031197456827163]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 7351031197456827163
+                }
+            }
+        },
+        "Entity_[635226243327876970]": {
+            "Id": "Entity_[635226243327876970]",
+            "Name": "Pavilion pillar",
+            "Components": {
+                "Component_[864270679003799806]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 864270679003799806
+                },
+                "Component_[2490750351789858518]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 2490750351789858518
+                },
+                "Component_[6430078281892299305]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 6430078281892299305
+                },
+                "Component_[600518995754115354]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 600518995754115354
+                },
+                "Component_[6744754543731312651]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 6744754543731312651
+                },
+                "Component_[2856623998917901110]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2856623998917901110
+                },
+                "Component_[5331613076396489857]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 5331613076396489857,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            2.4,
+                            0.0,
+                            1.4
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[6284303894344501515]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 6284303894344501515,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[4111310609477282213]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 4111310609477282213
+                },
+                "Component_[6610724773051875503]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 6610724773051875503
+                },
+                "Component_[8182502599879670351]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.35,
+                        0.35,
+                        2.8
+                    ],
+                    "Id": 8182502599879670351
+                },
+                "Component_[3201558633409368862]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 3201558633409368862
+                }
+            }
+        },
+        "Entity_[8676951697430228743]": {
+            "Id": "Entity_[8676951697430228743]",
+            "Name": "Pavilion pillar",
+            "Components": {
+                "Component_[3279577735654549906]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3279577735654549906
+                },
+                "Component_[5635738278344505318]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 5635738278344505318
+                },
+                "Component_[4554514178714402168]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 4554514178714402168
+                },
+                "Component_[2013611491791348480]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 2013611491791348480
+                },
+                "Component_[2652091639319849665]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 2652091639319849665
+                },
+                "Component_[6811200144816664783]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 6811200144816664783
+                },
+                "Component_[3670958330390130563]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 3670958330390130563,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            2.4,
+                            4.0,
+                            1.4
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[8457137123934062492]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 8457137123934062492,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[4580466062278787760]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 4580466062278787760
+                },
+                "Component_[1535458142939740647]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 1535458142939740647
+                },
+                "Component_[3705514414053814786]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.35,
+                        0.35,
+                        2.8
+                    ],
+                    "Id": 3705514414053814786
+                },
+                "Component_[2563613675700000785]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 2563613675700000785
+                }
+            }
+        },
+        "Entity_[1263920770517299545]": {
+            "Id": "Entity_[1263920770517299545]",
+            "Name": "Pavilion roof",
+            "Components": {
+                "Component_[3971861336421487321]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3971861336421487321
+                },
+                "Component_[5075879686458086921]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 5075879686458086921
+                },
+                "Component_[6516359685787687501]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 6516359685787687501
+                },
+                "Component_[6298008724239740224]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 6298008724239740224
+                },
+                "Component_[3509951605608871429]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 3509951605608871429
+                },
+                "Component_[2129307065518415709]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2129307065518415709
+                },
+                "Component_[766398722239709373]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 766398722239709373,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0,
+                            2.0,
+                            2.9
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[1396481321003588336]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 1396481321003588336,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[6074744306330502774]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 6074744306330502774
+                },
+                "Component_[112262120942496234]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 112262120942496234
+                },
+                "Component_[7666485107442386047]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        5.6,
+                        5.0,
+                        0.2
+                    ],
+                    "Id": 7666485107442386047
+                },
+                "Component_[1682816179537136735]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 1682816179537136735
+                }
+            }
+        },
+        "Entity_[2601352001615420613]": {
+            "Id": "Entity_[2601352001615420613]",
+            "Name": "Pavilion lamp",
+            "Components": {
+                "Component_[1344627565919389529]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 1344627565919389529
+                },
+                "Component_[4931731309258511343]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 4931731309258511343
+                },
+                "Component_[5625526972987598573]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 5625526972987598573
+                },
+                "Component_[2939674050068364561]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 2939674050068364561
+                },
+                "Component_[1158454876746070464]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 1158454876746070464
+                },
+                "Component_[7925739238506279213]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 7925739238506279213
+                },
+                "Component_[8765269021860675350]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 8765269021860675350,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0,
+                            2.0,
+                            2.74
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[6041999326998236916]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 6041999326998236916,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[6824309955015865051]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 6824309955015865051
+                },
+                "Component_[4212794936717277797]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 4212794936717277797
+                },
+                "Component_[8034367968866356111]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        1.2,
+                        1.2,
+                        0.08
+                    ],
+                    "Id": 8034367968866356111
+                },
+                "Component_[8780600741983327377]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{3A4D41B8-3625-5EA5-84E8-02AB00A513C0}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_lamp.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 8780600741983327377
+                }
+            }
+        },
+        "Entity_[6278197369463281811]": {
+            "Id": "Entity_[6278197369463281811]",
+            "Name": "Pavilion crate green",
+            "Components": {
+                "Component_[5159371329262578083]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 5159371329262578083
+                },
+                "Component_[3672544277750706595]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 3672544277750706595
+                },
+                "Component_[3636115554880322052]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 3636115554880322052
+                },
+                "Component_[4442264113158547500]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 4442264113158547500
+                },
+                "Component_[3694431372000578827]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 3694431372000578827
+                },
+                "Component_[1759062734520318248]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 1759062734520318248
+                },
+                "Component_[4065065560096375050]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 4065065560096375050,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -1.0,
+                            1.4,
+                            0.45
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            25.0
+                        ]
+                    }
+                },
+                "Component_[1014909683268531109]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 1014909683268531109,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[5541731031340827029]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 5541731031340827029
+                },
+                "Component_[945285119013034077]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 945285119013034077
+                },
+                "Component_[5228656119053142472]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.9,
+                        0.9,
+                        0.9
+                    ],
+                    "Id": 5228656119053142472
+                },
+                "Component_[4950433833393572991]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{2C44ABE3-FFA3-5772-98A4-93182FBC9B4E}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_green.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 4950433833393572991
+                }
+            }
+        },
+        "Entity_[8753507428236005788]": {
+            "Id": "Entity_[8753507428236005788]",
+            "Name": "Pavilion crate red",
+            "Components": {
+                "Component_[5661727109112662575]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 5661727109112662575
+                },
+                "Component_[649546719004834298]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 649546719004834298
+                },
+                "Component_[1919024981016756023]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 1919024981016756023
+                },
+                "Component_[3471103389033177116]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 3471103389033177116
+                },
+                "Component_[5852395562750306205]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 5852395562750306205
+                },
+                "Component_[8813637091286742750]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 8813637091286742750
+                },
+                "Component_[5556045036383438193]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 5556045036383438193,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            1.1,
+                            2.6,
+                            0.7
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            -20.0
+                        ]
+                    }
+                },
+                "Component_[4374275378982703272]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 4374275378982703272,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[1064948341315016363]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 1064948341315016363
+                },
+                "Component_[4502633231779786278]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 4502633231779786278
+                },
+                "Component_[4431862760486311383]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.8,
+                        0.8,
+                        1.4
+                    ],
+                    "Id": 4431862760486311383
+                },
+                "Component_[2877329975187543691]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{C90A7D76-95E8-5AC9-B8D9-503A0150E10C}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_red.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 2877329975187543691
+                }
+            }
+        },
+        "Entity_[1330249278484056478]": {
+            "Id": "Entity_[1330249278484056478]",
+            "Name": "Red wall",
+            "Components": {
+                "Component_[6915521494410819507]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 6915521494410819507
+                },
+                "Component_[6829534772708866942]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 6829534772708866942
+                },
+                "Component_[4415508198468721562]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 4415508198468721562
+                },
+                "Component_[6384097089394466235]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 6384097089394466235
+                },
+                "Component_[4763345367261153902]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 4763345367261153902
+                },
+                "Component_[1893774336346561011]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 1893774336346561011
+                },
+                "Component_[8781843375540816467]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 8781843375540816467,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -5.0,
+                            -0.5,
+                            1.5
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[3337577549831233656]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 3337577549831233656,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[6365750047032622699]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 6365750047032622699
+                },
+                "Component_[8432506655376398603]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 8432506655376398603
+                },
+                "Component_[6993634558221664685]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.3,
+                        9.0,
+                        3.0
+                    ],
+                    "Id": 6993634558221664685
+                },
+                "Component_[2750392062325599781]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{C90A7D76-95E8-5AC9-B8D9-503A0150E10C}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_red.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 2750392062325599781
+                }
+            }
+        },
+        "Entity_[5930863373272321707]": {
+            "Id": "Entity_[5930863373272321707]",
+            "Name": "Green wall",
+            "Components": {
+                "Component_[840424153093332626]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 840424153093332626
+                },
+                "Component_[7798877732946867143]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 7798877732946867143
+                },
+                "Component_[4782367103533380104]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 4782367103533380104
+                },
+                "Component_[8378206486901721495]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 8378206486901721495
+                },
+                "Component_[3281718084096345158]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 3281718084096345158
+                },
+                "Component_[2055900455814576406]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2055900455814576406
+                },
+                "Component_[4996075030851778980]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 4996075030851778980,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            5.0,
+                            -0.5,
+                            1.5
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[4637561669192950816]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 4637561669192950816,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[5871140703478443202]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 5871140703478443202
+                },
+                "Component_[5657032026354598466]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 5657032026354598466
+                },
+                "Component_[7272699696576312160]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        0.3,
+                        9.0,
+                        3.0
+                    ],
+                    "Id": 7272699696576312160
+                },
+                "Component_[6995289791192014091]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{2C44ABE3-FFA3-5772-98A4-93182FBC9B4E}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_green.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 6995289791192014091
+                }
+            }
+        },
+        "Entity_[1800904399506923914]": {
+            "Id": "Entity_[1800904399506923914]",
+            "Name": "Gate left",
+            "Components": {
+                "Component_[2208961541223590546]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 2208961541223590546
+                },
+                "Component_[3696661010573477015]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 3696661010573477015
+                },
+                "Component_[7410375207949357415]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 7410375207949357415
+                },
+                "Component_[1844917937472936293]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 1844917937472936293
+                },
+                "Component_[4546110269466245304]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 4546110269466245304
+                },
+                "Component_[6743321825512301966]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 6743321825512301966
+                },
+                "Component_[7288516627537945180]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 7288516627537945180,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -3.4,
+                            8.0,
+                            2.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[4356645796294064443]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 4356645796294064443,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[1787059342246133842]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 1787059342246133842
+                },
+                "Component_[5582422377650691620]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 5582422377650691620
+                },
+                "Component_[3176431070214401032]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        1.6,
+                        0.8,
+                        4.0
+                    ],
+                    "Id": 3176431070214401032
+                },
+                "Component_[7458702664038351689]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{0BA266DB-F0F9-5548-A9A1-0B852BFE5186}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_orange.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 7458702664038351689
+                }
+            }
+        },
+        "Entity_[6670678159914376967]": {
+            "Id": "Entity_[6670678159914376967]",
+            "Name": "Gate right",
+            "Components": {
+                "Component_[3224749847566782444]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3224749847566782444
+                },
+                "Component_[8989314206037797853]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 8989314206037797853
+                },
+                "Component_[743833136783116037]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 743833136783116037
+                },
+                "Component_[943233379497064448]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 943233379497064448
+                },
+                "Component_[4336722598128324988]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 4336722598128324988
+                },
+                "Component_[3116078439910725085]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 3116078439910725085
+                },
+                "Component_[4452690971336396819]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 4452690971336396819,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            3.4,
+                            8.0,
+                            2.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[5629674792689933173]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 5629674792689933173,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[18601097416231019]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 18601097416231019
+                },
+                "Component_[8386882420108248377]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 8386882420108248377
+                },
+                "Component_[3173903618095976889]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        1.6,
+                        0.8,
+                        4.0
+                    ],
+                    "Id": 3173903618095976889
+                },
+                "Component_[5932855885142160345]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{B91B2228-9A4A-5682-897E-7E4C6F0FC69B}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_blue.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 5932855885142160345
+                }
+            }
+        },
+        "Entity_[7699276455179094763]": {
+            "Id": "Entity_[7699276455179094763]",
+            "Name": "Gate top",
+            "Components": {
+                "Component_[1106915753269044281]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 1106915753269044281
+                },
+                "Component_[3584609677900359561]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 3584609677900359561
+                },
+                "Component_[6563364475759198320]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 6563364475759198320
+                },
+                "Component_[1839396982600217746]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 1839396982600217746
+                },
+                "Component_[8200679292714539665]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 8200679292714539665
+                },
+                "Component_[4003252382052522367]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 4003252382052522367
+                },
+                "Component_[5865609354510288799]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 5865609354510288799,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0,
+                            8.0,
+                            4.4
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[801126162127804665]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 801126162127804665,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[8727834981487429089]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 8727834981487429089
+                },
+                "Component_[6658658071315023921]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 6658658071315023921
+                },
+                "Component_[4272901978995829758]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        8.4,
+                        0.8,
+                        0.8
+                    ],
+                    "Id": 4272901978995829758
+                },
+                "Component_[6857218555898218830]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 6857218555898218830
+                }
+            }
+        },
+        "Entity_[784241815101884909]": {
+            "Id": "Entity_[784241815101884909]",
+            "Name": "Block left",
+            "Components": {
+                "Component_[1466188479365048258]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 1466188479365048258
+                },
+                "Component_[255093306613831220]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 255093306613831220
+                },
+                "Component_[5450281620495421436]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 5450281620495421436
+                },
+                "Component_[4293131998700692233]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 4293131998700692233
+                },
+                "Component_[6050224138641828340]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 6050224138641828340
+                },
+                "Component_[5641768390859304441]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 5641768390859304441
+                },
+                "Component_[5496933051359080662]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 5496933051359080662,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -9.0,
+                            13.0,
+                            3.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            15.0
+                        ]
+                    }
+                },
+                "Component_[4376170445754061974]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 4376170445754061974,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[8647611623211088921]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 8647611623211088921
+                },
+                "Component_[1439038301556887186]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 1439038301556887186
+                },
+                "Component_[5058041758210554910]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        5.0,
+                        5.0,
+                        6.0
+                    ],
+                    "Id": 5058041758210554910
+                },
+                "Component_[198349525860919422]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{B91B2228-9A4A-5682-897E-7E4C6F0FC69B}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_blue.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 198349525860919422
+                }
+            }
+        },
+        "Entity_[7373767063970245825]": {
+            "Id": "Entity_[7373767063970245825]",
+            "Name": "Block right",
+            "Components": {
+                "Component_[6700581285742690859]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 6700581285742690859
+                },
+                "Component_[948904902834754629]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 948904902834754629
+                },
+                "Component_[6913882536713421817]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 6913882536713421817
+                },
+                "Component_[1285361268949551371]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 1285361268949551371
+                },
+                "Component_[1797763056213756793]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 1797763056213756793
+                },
+                "Component_[8061368039939336469]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 8061368039939336469
+                },
+                "Component_[259196568405368572]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 259196568405368572,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            9.5,
+                            14.0,
+                            3.5
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            -15.0
+                        ]
+                    }
+                },
+                "Component_[1963547193449037578]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 1963547193449037578,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[4623402869327289553]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 4623402869327289553
+                },
+                "Component_[7044702729605381452]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 7044702729605381452
+                },
+                "Component_[3007720655839248141]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        5.0,
+                        5.0,
+                        7.0
+                    ],
+                    "Id": 3007720655839248141
+                },
+                "Component_[5021768078093728561]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{0BA266DB-F0F9-5548-A9A1-0B852BFE5186}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_orange.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 5021768078093728561
+                }
+            }
+        },
+        "Entity_[7695090839185975302]": {
+            "Id": "Entity_[7695090839185975302]",
+            "Name": "Tower left",
+            "Components": {
+                "Component_[562745035269114747]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 562745035269114747
+                },
+                "Component_[6825576374371967165]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 6825576374371967165
+                },
+                "Component_[8280858007950595824]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 8280858007950595824
+                },
+                "Component_[6111251821375818189]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 6111251821375818189
+                },
+                "Component_[7518481995133671518]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 7518481995133671518
+                },
+                "Component_[4767277468845768264]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 4767277468845768264
+                },
+                "Component_[7630016956467563355]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 7630016956467563355,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -14.0,
+                            26.0,
+                            9.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            10.0
+                        ]
+                    }
+                },
+                "Component_[8100677367731995858]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 8100677367731995858,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[1207078212450029749]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 1207078212450029749
+                },
+                "Component_[1401443482931572310]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 1401443482931572310
+                },
+                "Component_[4709965088605013785]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        7.0,
+                        7.0,
+                        18.0
+                    ],
+                    "Id": 4709965088605013785
+                },
+                "Component_[8051210769528805261]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{C90A7D76-95E8-5AC9-B8D9-503A0150E10C}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_red.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 8051210769528805261
+                }
+            }
+        },
+        "Entity_[7163005203744196268]": {
+            "Id": "Entity_[7163005203744196268]",
+            "Name": "Tower right",
+            "Components": {
+                "Component_[5613925887564490909]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 5613925887564490909
+                },
+                "Component_[7158696082657523729]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 7158696082657523729
+                },
+                "Component_[1382684054773362502]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 1382684054773362502
+                },
+                "Component_[1306651057788906015]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 1306651057788906015
+                },
+                "Component_[5711201056910562614]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 5711201056910562614
+                },
+                "Component_[1110909360167240750]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 1110909360167240750
+                },
+                "Component_[570591989590634463]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 570591989590634463,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            15.0,
+                            28.0,
+                            11.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            -10.0
+                        ]
+                    }
+                },
+                "Component_[6294396029537751269]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 6294396029537751269,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[4896086633066594388]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 4896086633066594388
+                },
+                "Component_[4451157214253019201]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 4451157214253019201
+                },
+                "Component_[7162857097570063538]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        7.0,
+                        7.0,
+                        22.0
+                    ],
+                    "Id": 7162857097570063538
+                },
+                "Component_[8147338709288647833]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{2C44ABE3-FFA3-5772-98A4-93182FBC9B4E}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_green.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 8147338709288647833
+                }
+            }
+        },
+        "Entity_[525095731752997215]": {
+            "Id": "Entity_[525095731752997215]",
+            "Name": "Tower middle",
+            "Components": {
+                "Component_[1765487654207738617]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 1765487654207738617
+                },
+                "Component_[390216053586299280]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 390216053586299280
+                },
+                "Component_[902541023458715482]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 902541023458715482
+                },
+                "Component_[4171586789045177170]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 4171586789045177170
+                },
+                "Component_[258016209819402048]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 258016209819402048
+                },
+                "Component_[8246805992849107207]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 8246805992849107207
+                },
+                "Component_[585474383512817902]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 585474383512817902,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            1.0,
+                            27.0,
+                            6.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            30.0
+                        ]
+                    }
+                },
+                "Component_[3004255681768274442]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 3004255681768274442,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[8978663746529730712]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 8978663746529730712
+                },
+                "Component_[5591633312171060742]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 5591633312171060742
+                },
+                "Component_[1840169942547399615]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        5.0,
+                        5.0,
+                        12.0
+                    ],
+                    "Id": 1840169942547399615
+                },
+                "Component_[2557585376182882733]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 2557585376182882733
+                }
+            }
+        },
+        "Entity_[4687913261617868547]": {
+            "Id": "Entity_[4687913261617868547]",
+            "Name": "End wall",
+            "Components": {
+                "Component_[7447601423783290088]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 7447601423783290088
+                },
+                "Component_[4684184302402344579]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 4684184302402344579
+                },
+                "Component_[2285221593838565326]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 2285221593838565326
+                },
+                "Component_[4826757280341324155]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 4826757280341324155
+                },
+                "Component_[8080458482591670548]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 8080458482591670548
+                },
+                "Component_[8558530403533143853]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 8558530403533143853
+                },
+                "Component_[8512182081365418987]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 8512182081365418987,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0,
+                            46.0,
+                            17.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[8235210907433749475]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 8235210907433749475,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[1869549367539561170]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 1869549367539561170
+                },
+                "Component_[4128719340366248401]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 4128719340366248401
+                },
+                "Component_[3843798568504770068]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        90.0,
+                        2.0,
+                        34.0
+                    ],
+                    "Id": 3843798568504770068
+                },
+                "Component_[3619922616450096592]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{686B28CB-DBBC-527E-957B-79CDF3B43CA7}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_white.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 3619922616450096592
+                }
+            }
+        },
+        "Entity_[2915399237975221939]": {
+            "Id": "Entity_[2915399237975221939]",
+            "Name": "End wall stripe left",
+            "Components": {
+                "Component_[6191316422503227781]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 6191316422503227781
+                },
+                "Component_[3951726986814095481]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 3951726986814095481
+                },
+                "Component_[1962717134416939757]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 1962717134416939757
+                },
+                "Component_[2793653254165694157]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 2793653254165694157
+                },
+                "Component_[1129478479725103086]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 1129478479725103086
+                },
+                "Component_[7166938364957558334]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 7166938364957558334
+                },
+                "Component_[8666400956215218265]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 8666400956215218265,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            -22.0,
+                            44.8,
+                            15.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[5935852479170879982]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 5935852479170879982,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[3378444709680452143]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 3378444709680452143
+                },
+                "Component_[2335507724640503172]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 2335507724640503172
+                },
+                "Component_[1266950268646839586]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        14.0,
+                        0.5,
+                        30.0
+                    ],
+                    "Id": 1266950268646839586
+                },
+                "Component_[4315101615682454495]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{0BA266DB-F0F9-5548-A9A1-0B852BFE5186}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_orange.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 4315101615682454495
+                }
+            }
+        },
+        "Entity_[6887926665045698661]": {
+            "Id": "Entity_[6887926665045698661]",
+            "Name": "End wall stripe right",
+            "Components": {
+                "Component_[869154018647986050]": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 869154018647986050
+                },
+                "Component_[8163065149909543302]": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 8163065149909543302
+                },
+                "Component_[1502520371205873498]": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 1502520371205873498
+                },
+                "Component_[6160671920685496123]": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 6160671920685496123
+                },
+                "Component_[2064380585532561429]": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 2064380585532561429
+                },
+                "Component_[6515684872908723952]": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 6515684872908723952
+                },
+                "Component_[3725487558453703035]": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 3725487558453703035,
+                    "Parent Entity": "Entity_[1176639161715]",
+                    "Transform Data": {
+                        "Translate": [
+                            22.0,
+                            44.8,
+                            15.0
+                        ],
+                        "Rotate": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ]
+                    }
+                },
+                "Component_[3886589685024608461]": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 3886589685024608461,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{A3285596-20F1-5799-BE34-EFF374D708F3}",
+                                    "subId": 268588342
+                                },
+                                "assetHint": "models/radiancecascade/rc_cube.gltf.azmodel"
+                            }
+                        }
+                    }
+                },
+                "Component_[3290190933708165782]": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 3290190933708165782
+                },
+                "Component_[851339818726155346]": {
+                    "$type": "EditorLockComponent",
+                    "Id": 851339818726155346
+                },
+                "Component_[3376316214348701825]": {
+                    "$type": "EditorNonUniformScaleComponent",
+                    "NonUniformScale": [
+                        14.0,
+                        0.5,
+                        30.0
+                    ],
+                    "Id": 3376316214348701825
+                },
+                "Component_[3118312354719421781]": {
+                    "$type": "EditorMaterialComponent",
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {},
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{B91B2228-9A4A-5682-897E-7E4C6F0FC69B}"
+                                            },
+                                            "assetHint": "materials/radiancecascade/rc_blue.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Id": 3118312354719421781
+                }
+            }
+        }
+    }
+}

@@ -1,72 +1,60 @@
 #include <Atom/Features/SrgSemantics.azsli>
-#ifndef FINE_GRID_SIZE_X
-#error "FINE_GRID_SIZE_X must be defined"
-#endif
+#include "../Utils/CascadeLayout.azsli"
 
-ShaderResourceGroup PassSrg : SRG_PerPass {
-    RWTexture3D<float4> m_fineProbeSH;
-    Texture3D<float4>   m_coarseProbeSH;
+// Merges a cascade into the next finer one. Rays that hit nothing in the fine cascade's interval continue into the
+// coarse one: the 8 probes around the fine probe, and the rays that split up the fine ray's cone.
+
+ShaderResourceGroup PassSrg : SRG_PerPass
+{
+    RWTexture2D<float4> m_fineRadiance;
+    Texture2D<float4>   m_coarseRadiance;
+    float               m_probeSpacing;
+    uint                m_cascadeLevel; // The fine one
 }
 
-static const uint3 FineGridSize   = uint3(FINE_GRID_SIZE_X, FINE_GRID_SIZE_Y, FINE_GRID_SIZE_Z);
-static const uint3 CoarseGridSize = uint3(COARSE_GRID_SIZE_X, COARSE_GRID_SIZE_Y, COARSE_GRID_SIZE_Z);
-static const uint UpscaleFactor = FineGridSize.x / CoarseGridSize.x;
-
-[numthreads(1, 1, 1)]
-void MainCS(uint3 fineCoord : SV_DispatchThreadID)
+// Light times how much is known, and how much is known
+float4 LoadCoarseRay(uint2 texel)
 {
-    if (any(fineCoord >= FineGridSize)) return;
+    float4 value = PassSrg::m_coarseRadiance.Load(int3(texel, 0));
+    return value.a >= RayHit ? float4(value.rgb, 1.0) : value;
+}
 
-    uint3 fineBase = uint3(fineCoord.x * 9, fineCoord.y, fineCoord.z);
-    uint3 coarseBase = uint3(fineCoord.x / UpscaleFactor * 9, fineCoord.y / UpscaleFactor, fineCoord.z / UpscaleFactor);
+[numthreads(8, 8, 1)]
+void MainCS(uint3 threadId : SV_DispatchThreadID)
+{
+    uint level = PassSrg::m_cascadeLevel;
+    uint3 probe;
+    uint2 ray;
+    if (!DecodeAtlasTexel(threadId.xy, level, probe, ray)) return;
 
-    // Get fine SH coefficients
-    float4 fineSH[9];
-    [unroll]
-    for (int k = 0; k < 9; ++k) {
-        fineSH[k] = PassSrg::m_fineProbeSH[fineBase + uint3(k, 0, 0)];
-    }
+    float4 fine = PassSrg::m_fineRadiance[threadId.xy];
+    if (fine.a >= RayHit) return;
 
-    // Compute coarse trilinear interpolation position
-    float3 coarsePos = (float3(fineCoord) + 0.5) / float(UpscaleFactor) - 0.5;
-    int3 baseCoarse = clamp(int3(floor(coarsePos)), int3(0,0,0), int3(CoarseGridSize - 2));
-    float3 frac = coarsePos - float3(baseCoarse);
+    uint coarseLevel = level + 1;
+    float3 volumePos = ProbePosition(probe, level, PassSrg::m_probeSpacing, float3(0.0, 0.0, 0.0));
+    float3 coarsePos = (volumePos - FirstProbeOffset(coarseLevel, PassSrg::m_probeSpacing)) / ProbeStride(coarseLevel, PassSrg::m_probeSpacing);
+    uint3 baseProbe = min(uint3(max(coarsePos, 0.0)), ProbeCount(coarseLevel) - 2);
+    float3 blend = saturate(coarsePos - float3(baseProbe));
 
-    // Trilinear sample coarse SH
-    float4 coarseInterp[9] = { (float4)0, (float4)0, (float4)0, (float4)0, (float4)0, (float4)0, (float4)0, (float4)0, (float4)0 };
-    [unroll]
-    for (int dz = 0; dz < 2; ++dz) {
-        for (int dy = 0; dy < 2; ++dy) {
-            for (int dx = 0; dx < 2; ++dx) {
-                int3 c = baseCoarse + int3(dx, dy, dz);
-                if (any(c < 0) || any(c >= CoarseGridSize)) continue;
-                float weight = (dx ? frac.x : 1.0 - frac.x) *
-                               (dy ? frac.y : 1.0 - frac.y) *
-                               (dz ? frac.z : 1.0 - frac.z);
-                uint3 baseC = uint3(c.x * 9, c.y, c.z);
-                [unroll]
-                for (int k = 0; k < 9; ++k) {
-                    coarseInterp[k] += PassSrg::m_coarseProbeSH[baseC + uint3(k, 0, 0)] * weight;
-                }
-            }
+    uint split = RayTileSize(coarseLevel) / RayTileSize(level); // 2, or 1 once the ray count stops growing
+    float4 total = float4(0.0, 0.0, 0.0, 0.0);
+    for (uint i = 0; i < 8; ++i)
+    {
+        uint3 corner = uint3(i & 1, (i >> 1) & 1, i >> 2);
+        float3 axisWeight = lerp(1.0 - blend, blend, float3(corner));
+        float weight = axisWeight.x * axisWeight.y * axisWeight.z;
+        if (weight <= 0.0) continue;
+
+        uint2 firstRay = ProbeTileOrigin(baseProbe + corner, coarseLevel) + ray * split;
+        float4 cone = float4(0.0, 0.0, 0.0, 0.0);
+        for (uint j = 0; j < split * split; ++j)
+        {
+            cone += LoadCoarseRay(firstRay + uint2(j % split, j / split));
         }
+        total += cone * (weight / float(split * split));
     }
 
-    // Cascade merge: L0 retains fine (or overwrite with coarse), L1-L8 become residual (fine - coarse)
-    [unroll]
-    for (int k = 0; k < 9; ++k) {
-        if (k == 0) {
-            // Optionally overwrite L0 with coarse to propagate ambient. Uncomment if desired:
-            // fineSH[k] = coarseInterp[k]; 
-            // For now, keep L0 unchanged (fine) as per typical residual method.
-        } else {
-            fineSH[k] = fineSH[k] - coarseInterp[k]; // Detail residual in higher bands
-        }
-    }
-
-    // Write back to fine
-    [unroll]
-    for (int k = 0; k < 9; ++k) {
-        PassSrg::m_fineProbeSH[fineBase + uint3(k, 0, 0)] = fineSH[k];
-    }
+    // If the ray was lost sight of here, finding nothing further out doesn't prove that it is dark
+    bool isKnown = fine.a > 0.0 || any(total.rgb > 0.0);
+    PassSrg::m_fineRadiance[threadId.xy] = isKnown ? float4(total.rgb, min(total.a, 1.0)) : float4(0.0, 0.0, 0.0, 0.0);
 }

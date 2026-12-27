@@ -7,9 +7,10 @@
 #
 
 set(FILES
-    Source/Clients/RadianceCascadeModule.cpp
     Source/Clients/RadianceCascadeSystemComponent.cpp
     Source/Clients/RadianceCascadeSystemComponent.h
+    Source/Clients/CascadeDebugInput.cpp
+    Source/Clients/CascadeDebugInput.h
     Source/Components/RadianceCascadeComponent.cpp
     Source/Components/RadianceCascadeComponent.h
     Source/Components/RadianceCascadeComponentConfig.cpp
@@ -17,8 +18,11 @@ set(FILES
     Source/Components/RadianceCascadeComponentController.cpp
     Source/Components/RadianceCascadeComponentController.h
     Source/Render/CascadeFeatureProcessor.cpp
-    Source/Render/Passes/CascadeInjectPass.cpp
+    Source/Render/Passes/CascadeRayMarchPass.cpp
     Source/Render/Passes/CascadeMergePass.cpp
-    Source/Render/Passes/CascadeGISamplePass.cpp
-    Source/Render/Passes/CascadeReflectionSamplePass.cpp
+    Source/Render/Passes/CascadeClearPass.cpp
+    Source/Render/Passes/CascadeResolvePass.cpp
+    Source/Render/Passes/CascadeDebugPass.cpp
+    Source/Render/Passes/CascadeWorldPass.cpp
+    Source/Render/Passes/CascadePassUtils.cpp
 )

@@ -1,0 +1,33 @@
+#include <Atom/Features/SrgSemantics.azsli>
+#include "../Utils/CascadeLayout.azsli"
+
+// Empties the bricks of the world volume that now stand for a different part of the world.
+
+ShaderResourceGroup PassSrg : SRG_PerPass
+{
+    RWTexture3D<float4> m_worldPosX;
+    RWTexture3D<float4> m_worldNegX;
+    RWTexture3D<float4> m_worldPosY;
+    RWTexture3D<float4> m_worldNegY;
+    RWTexture3D<float4> m_worldPosZ;
+    RWTexture3D<float4> m_worldNegZ;
+    uint3               m_worldBricks;
+    uint4               m_clearMask[2]; // One bit per brick
+}
+
+[numthreads(8, 8, 4)]
+void MainCS(uint3 threadId : SV_DispatchThreadID)
+{
+    uint3 brick = threadId / VolumeProbes;
+    if (any(brick >= PassSrg::m_worldBricks)) return;
+
+    uint index = brick.x + PassSrg::m_worldBricks.x * (brick.y + PassSrg::m_worldBricks.y * brick.z);
+    if ((PassSrg::m_clearMask[index / 128][(index / 32) % 4] & (1u << (index % 32))) == 0) return;
+
+    PassSrg::m_worldPosX[threadId] = float4(0.0, 0.0, 0.0, 0.0);
+    PassSrg::m_worldNegX[threadId] = float4(0.0, 0.0, 0.0, 0.0);
+    PassSrg::m_worldPosY[threadId] = float4(0.0, 0.0, 0.0, 0.0);
+    PassSrg::m_worldNegY[threadId] = float4(0.0, 0.0, 0.0, 0.0);
+    PassSrg::m_worldPosZ[threadId] = float4(0.0, 0.0, 0.0, 0.0);
+    PassSrg::m_worldNegZ[threadId] = float4(0.0, 0.0, 0.0, 0.0);
+}

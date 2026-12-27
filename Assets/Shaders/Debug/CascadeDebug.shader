@@ -1,8 +1,18 @@
 {
     "Source": "CascadeDebug.azsl",
+    "DepthStencilState": {
+        "Depth": { "Enable": false }
+    },
+    "GlobalTargetBlendState": {
+        "Enable": true,
+        "BlendSource": "AlphaSource",
+        "BlendDest": "AlphaSourceInverse",
+        "BlendOp": "Add"
+    },
     "ProgramSettings": {
         "EntryPoints": [
-            { "name": "MainCS", "type": "Compute" }
+            { "name": "MainVS", "type": "Vertex" },
+            { "name": "MainPS", "type": "Fragment" }
         ]
     }
 }
