@@ -3,7 +3,7 @@
     "ClassData": {
         "PassTemplate": {
             "Name": "ClearProbesPassTemplate_C2",
-            "PassClass": "AZ::RPI::ComputePass",
+            "PassClass": "CascadeClearPass",
             "Slots": [
                 { "Name": "Output", "SlotType": "Output", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_radianceOutput" }
             ],
@@ -12,7 +12,7 @@
             "PassData": {
                 "$type": "ComputePassData",
                 "ShaderAsset": { "FilePath": "Shaders/Utils/CascadeClear.shader" },
-                "ThreadCountX": 8, "ThreadCountY": 8, "ThreadCountZ": 1
+                "FullscreenDispatch": true, "FullscreenSizeSourceSlotName": "Output"
             }
         }
     }

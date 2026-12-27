@@ -3,19 +3,27 @@
     "ClassData": {
         "PassTemplate": {
             "Name": "CascadeResolvePassTemplate",
-            "PassClass": "AZ::RPI::ComputePass",
+            "PassClass": "CascadeResolvePass",
             "Slots": [
                 { "Name": "Output", "SlotType": "Output", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_output" },
                 { "Name": "Cascade0", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_cascade0" },
                 { "Name": "Cascade1", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_cascade1" },
-                { "Name": "DepthInput", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_depthTexture" }
+                { "Name": "DepthInput", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_depthTexture", "ImageViewDesc": { "AspectFlags": [ "Depth" ] } }
             ],
-            "ImageAttachments": [],
-            "Connections": [],
+            "ImageAttachments": [
+                {
+                    "Name": "ResolvedGI",
+                    "SizeSource": { "Source": { "Pass": "This", "Attachment": "DepthInput" } },
+                    "ImageDescriptor": { "Format": "R16G16B16A16_FLOAT", "BindFlags": "ShaderReadWrite", "SharedQueueMask": "Graphics" }
+                }
+            ],
+            "Connections": [
+                { "LocalSlot": "Output", "AttachmentRef": { "Pass": "This", "Attachment": "ResolvedGI" } }
+            ],
             "PassData": {
                 "$type": "ComputePassData",
                 "ShaderAsset": { "FilePath": "Shaders/Sample/CascadeResolve.shader" },
-                "ThreadCountX": 8, "ThreadCountY": 8, "ThreadCountZ": 1
+                "FullscreenDispatch": true, "FullscreenSizeSourceSlotName": "Output"
             }
         }
     }

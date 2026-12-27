@@ -3,7 +3,7 @@
     "ClassData": {
         "PassTemplate": {
             "Name": "CopyDepthPassTemplate",
-            "PassClass": "AZ::RPI::ComputePass",
+            "PassClass": "ComputePass",
             "Slots": [
                 {
                     "Name": "DepthInput",

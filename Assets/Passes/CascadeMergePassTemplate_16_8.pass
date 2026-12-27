@@ -13,7 +13,7 @@
             "PassData": {
                 "$type": "ComputePassData",
                 "ShaderAsset": { "FilePath": "Shaders/Merge/CascadeMerge_16_8.shader" },
-                "ThreadCountX": 8, "ThreadCountY": 8, "ThreadCountZ": 1
+                "FullscreenDispatch": true, "FullscreenSizeSourceSlotName": "FineRadiance"
             }
         }
     }

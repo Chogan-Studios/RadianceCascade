@@ -1,13 +1,91 @@
 #include <Atom/Features/SrgSemantics.azsli>
+#include <Atom/Features/PostProcessing/FullscreenVertex.azsli>
+#include "../Utils/ScreenSpace.azsli"
+
+// On-screen views of the cascade data, selected with the r_rc_debugView CVar (see CascadeCommon.h).
 
 ShaderResourceGroup PassSrg : SRG_PerPass
 {
-    RWTexture2D<float4> m_output;
+    Texture2D<float4>   m_cascade0;
+    Texture2D<float4>   m_cascade1;
+    Texture2D<float4>   m_cascade2;
+    Texture2D<float4>   m_resolvedGI;
+    Texture2D<float>    m_depthTexture;
+    float4x4            m_invViewProj;
+    float3              m_gridOrigin;
+    float               m_probeSpacing;
+    uint                m_probeGridSize;
+    uint                m_debugView;
 }
 
-[numthreads(8, 8, 1)]
-void MainCS(uint3 threadId : SV_DispatchThreadID)
+struct PSOutput
 {
-    PassSrg::m_output[threadId.xy] = float4(0.0, 1.0, 0.0, 1.0);
+    float4 m_color : SV_Target0;
+};
+
+static const uint2 ProbeTileSize = uint2(16, 8);
+
+// Red = never ray marched, dark blue = marched but no hit, grey = hit.
+float3 AtlasColor(uint2 texel)
+{
+    float4 value;
+    if (PassSrg::m_debugView == 1)      value = PassSrg::m_cascade0.Load(int3(texel, 0));
+    else if (PassSrg::m_debugView == 2) value = PassSrg::m_cascade1.Load(int3(texel, 0));
+    else                                value = PassSrg::m_cascade2.Load(int3(texel, 0));
+
+    if (value.a <= 0.0) return float3(0.6, 0.0, 0.0);
+    return any(value.rgb > 0.0) ? value.rgb : float3(0.0, 0.02, 0.1);
 }
 
+// 1m world checkerboard, green inside the probe grid's XY area, yellow where a probe sits near the surface.
+float3 WorldGridColor(float2 uv, uint2 pixel)
+{
+    float depth = PassSrg::m_depthTexture.Load(int3(pixel, 0));
+    if (depth <= 0.0) return float3(0.0, 0.0, 0.0);
+
+    float3 worldPos = WorldPositionFromDepth(PassSrg::m_invViewProj, uv, depth);
+    int3 cell = int3(floor(worldPos + 0.001));
+    float checker = ((cell.x + cell.y + cell.z) & 1) ? 0.5 : 0.2;
+
+    float2 probeCoord = (worldPos.xy - PassSrg::m_gridOrigin.xy) / PassSrg::m_probeSpacing;
+    float lastProbe = float(PassSrg::m_probeGridSize) - 1.0;
+    if (any(probeCoord < -0.5) || any(probeCoord > lastProbe + 0.5)) return checker.xxx;
+
+    float3 nearestProbe = PassSrg::m_gridOrigin + float3(round(probeCoord), 0.0) * PassSrg::m_probeSpacing;
+    bool nearProbe = distance(worldPos.xy, nearestProbe.xy) < PassSrg::m_probeSpacing * 0.12
+        && abs(worldPos.z - nearestProbe.z) < PassSrg::m_probeSpacing;
+    return nearProbe ? float3(1.0, 0.8, 0.0) : float3(0.2, 1.0, 0.3) * checker;
+}
+
+PSOutput MainPS(VSOutput IN)
+{
+    PSOutput OUT;
+    uint2 pixel = uint2(IN.m_position.xy);
+
+    uint2 screenDims;
+    PassSrg::m_depthTexture.GetDimensions(screenDims.x, screenDims.y);
+
+    if (PassSrg::m_debugView <= 3)
+    {
+        // Atlas panel in the top left corner, at the largest whole-number scale that fits 60% of the screen width
+        uint2 atlasDims;
+        PassSrg::m_cascade0.GetDimensions(atlasDims.x, atlasDims.y);
+        uint scale = max(1u, (screenDims.x * 6 / 10) / atlasDims.x);
+        uint2 texel = pixel / scale;
+        if (any(texel >= atlasDims)) discard;
+
+        OUT.m_color = float4(AtlasColor(texel), 1.0);
+
+        // Outline each probe's tile
+        if (scale > 1 && any((pixel % (ProbeTileSize * scale)) == 0)) OUT.m_color.rgb = float3(0.25, 0.25, 0.25);
+    }
+    else if (PassSrg::m_debugView == 4)
+    {
+        OUT.m_color = float4(PassSrg::m_resolvedGI.Load(int3(pixel, 0)).rgb, 1.0);
+    }
+    else
+    {
+        OUT.m_color = float4(WorldGridColor(IN.m_texCoord, pixel), 1.0);
+    }
+    return OUT;
+}

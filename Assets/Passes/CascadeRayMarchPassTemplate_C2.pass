@@ -6,14 +6,14 @@
             "PassClass": "CascadeRayMarchPass",
             "Slots": [
                 { "Name": "Output", "SlotType": "Output", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_radianceOutput" },
-                { "Name": "DepthInput", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_depthTexture" }
+                { "Name": "DepthInput", "SlotType": "Input", "ScopeAttachmentUsage": "Shader", "ShaderInputName": "m_depthTexture", "ImageViewDesc": { "AspectFlags": [ "Depth" ] } }
             ],
             "ImageAttachments": [],
             "Connections": [],
             "PassData": {
                 "$type": "ComputePassData",
                 "ShaderAsset": { "FilePath": "Shaders/RayMarch/CascadeRayMarch.shader" },
-                "ThreadCountX": 8, "ThreadCountY": 8, "ThreadCountZ": 1
+                "FullscreenDispatch": true, "FullscreenSizeSourceSlotName": "Output"
             }
         }
     }

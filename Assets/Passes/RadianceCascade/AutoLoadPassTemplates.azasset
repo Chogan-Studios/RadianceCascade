@@ -1,0 +1,20 @@
+{
+    "Type": "JsonSerialization",
+    "Version": 1,
+    "ClassName": "AssetAliasesSourceData",
+    "ClassData": {
+        "AssetPaths": [
+            { "Name": "ClearProbesPassTemplate_C0",     "Path": "Passes/ClearProbesPassTemplate_C0.pass" },
+            { "Name": "ClearProbesPassTemplate_C1",     "Path": "Passes/ClearProbesPassTemplate_C1.pass" },
+            { "Name": "ClearProbesPassTemplate_C2",     "Path": "Passes/ClearProbesPassTemplate_C2.pass" },
+            { "Name": "CascadeRayMarchPassTemplate_C0", "Path": "Passes/CascadeRayMarchPassTemplate_C0.pass" },
+            { "Name": "CascadeRayMarchPassTemplate_C1", "Path": "Passes/CascadeRayMarchPassTemplate_C1.pass" },
+            { "Name": "CascadeRayMarchPassTemplate_C2", "Path": "Passes/CascadeRayMarchPassTemplate_C2.pass" },
+            { "Name": "CascadeMergePassTemplate_16_8",  "Path": "Passes/CascadeMergePassTemplate_16_8.pass" },
+            { "Name": "CascadeMergePassTemplate_8_4",   "Path": "Passes/CascadeMergePassTemplate_8_4.pass" },
+            { "Name": "CascadeResolvePassTemplate",     "Path": "Passes/CascadeResolvePassTemplate.pass" },
+            { "Name": "CascadeDebugPassTemplate",       "Path": "Passes/CascadeDebugPassTemplate.pass" },
+            { "Name": "CopyDepthPassTemplate",          "Path": "Passes/CopyDepthPassTemplate.pass" }
+        ]
+    }
+}

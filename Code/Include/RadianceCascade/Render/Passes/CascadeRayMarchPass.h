@@ -15,5 +15,6 @@ namespace RadianceCascade
         ~CascadeRayMarchPass() = default;
 
         void BuildInternal() override;
+        void CompileResources(const AZ::RHI::FrameGraphCompileContext& context) override;
     };
 }

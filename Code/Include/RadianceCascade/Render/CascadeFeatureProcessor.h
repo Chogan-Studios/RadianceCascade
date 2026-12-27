@@ -27,9 +27,15 @@ namespace RadianceCascade
         const CascadeLevel& GetLevel(uint32_t i) const override;
         AZ::Data::Instance<AZ::RPI::AttachmentImage> GetRadianceImage(uint32_t i) const override;
 
+        //! World position of probe (0, 0). The grid is centered on the camera in XY and snapped to the
+        //! probe spacing, so probes don't slide with the camera.
+        AZ::Vector3 GetGridOrigin(const AZ::Vector3& cameraPosition) const;
+        float GetProbeSpacing() const;
+
     private:
         void AllocateResources();
         void ReleaseResources();
+        void MarkPipelinesForRebuild();
 
         bool m_isEnabled = false;
         AZStd::unique_ptr<ProbeGrid> m_probeGrid;

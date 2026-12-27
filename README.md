@@ -39,3 +39,26 @@ A modular Gem for the **Open 3D Engine** (O3DE) that delivers stable, ghosting�
 1. Place the `RadianceCascade` folder inside your project’s `Gems/` directory (or keep it external and register it).
 2. Enable the Gem for your project
 3. build your project
+
+---
+
+## 🧪 Testing in the Editor
+
+1. Build the project, open a level with some geometry near `z = 0`, and add a **Radiance Cascade** component to any entity. It runs in the editor viewport and in game mode.
+2. Open the console (`~`) and pick a view with `r_rc_debugView`:
+
+| Value | View | What to look for |
+|---|---|---|
+| `0` | Off | The normal image |
+| `5` | World grid | 1 m checkerboard that stays fixed to surfaces as the camera moves, green inside the probe grid, yellow at probes |
+| `1` / `2` / `3` | C0 / C1 / C2 atlas | One 16x8 tile per probe. Grey = ray hit, dark blue = no hit, red = never traced |
+| `4` | Resolve output | Raw atlas texels for now. Resolve doesn't look up probes yet |
+
+Check view `5` first: if the checkerboard slides, the camera constants are wrong and the other views mean nothing.
+
+| CVar | Default | Use |
+|---|---|---|
+| `r_rc_gridHeight` | `0.25` | World Z of the probe plane. Rays only reach 0.8x the probe spacing, so keep it close to a surface |
+| `r_rc_probeSpacing` | `0.5` | Distance between probes, in metres |
+
+The passes need a pipeline with `DepthPrePass`, `OpaquePass` and `PostProcessPass`, such as Atom's default main pipeline.

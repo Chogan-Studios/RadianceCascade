@@ -1,5 +1,6 @@
 #include <Atom/Features/SrgSemantics.azsli>
 #include "../Utils/Octahedral.azsli"
+#include "../Utils/ScreenSpace.azsli"
 
 ShaderResourceGroup PassSrg : SRG_PerPass
 {
@@ -8,6 +9,7 @@ ShaderResourceGroup PassSrg : SRG_PerPass
     Texture2D<float4>   m_cascade1;
     Texture2D<float>    m_depthTexture;
     float4x4            m_invViewProj;
+    float3              m_cameraPosition;
 }
 
 [numthreads(8, 8, 1)]
@@ -26,9 +28,8 @@ void MainCS(uint3 threadId : SV_DispatchThreadID)
         return;
     }
 
-    float4 worldPos = mul(PassSrg::m_invViewProj, float4(uv * 2.0 - 1.0, depth, 1.0));
-    worldPos /= worldPos.w;
-    float distToCamera = length(worldPos.xyz - PassSrg::m_invViewProj[3].xyz);
+    float3 worldPos = WorldPositionFromDepth(PassSrg::m_invViewProj, uv, depth);
+    float distToCamera = distance(worldPos, PassSrg::m_cameraPosition);
 
     float4 gi = float4(0,0,0,0);
     

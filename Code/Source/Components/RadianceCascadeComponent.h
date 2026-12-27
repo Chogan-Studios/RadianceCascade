@@ -1,6 +1,6 @@
 #pragma once
 #include <AzCore/Component/Component.h>
-#include <Components/RadianceCascadeComponentConfig.h>
+#include <Components/RadianceCascadeComponentController.h>
 
 namespace RadianceCascade
 {
@@ -19,5 +19,8 @@ namespace RadianceCascade
         // Required by EditorComponentAdapter
         RadianceCascadeComponentConfig GetConfiguration() const { return RadianceCascadeComponentConfig(); }
         void SetConfiguration(const RadianceCascadeComponentConfig&) {}
+
+    private:
+        RadianceCascadeComponentController m_controller;
     };
 }

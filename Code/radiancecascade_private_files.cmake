@@ -18,4 +18,8 @@ set(FILES
     Source/Render/CascadeFeatureProcessor.cpp
     Source/Render/Passes/CascadeRayMarchPass.cpp
     Source/Render/Passes/CascadeMergePass.cpp
+    Source/Render/Passes/CascadeClearPass.cpp
+    Source/Render/Passes/CascadeResolvePass.cpp
+    Source/Render/Passes/CascadeDebugPass.cpp
+    Source/Render/Passes/CascadePassUtils.cpp
 )

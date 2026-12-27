@@ -1,4 +1,5 @@
 #pragma once
+#include <AzCore/Component/EntityId.h>
 #include <AzCore/RTTI/RTTI.h>
 #include <AzCore/RTTI/ReflectContext.h>
 #include <Components/RadianceCascadeComponentConfig.h>
@@ -20,7 +21,11 @@ namespace RadianceCascade
         RadianceCascadeComponentConfig GetConfiguration() const { return RadianceCascadeComponentConfig(); }
         void SetConfiguration(const RadianceCascadeComponentConfig&) {}
 
-        void Activate() {}
-        void Deactivate() {}
+        //! Enables the feature processor in the entity's scene. Shared by the editor and runtime components.
+        void Activate(AZ::EntityId entityId);
+        void Deactivate();
+
+    private:
+        AZ::EntityId m_entityId;
     };
 }

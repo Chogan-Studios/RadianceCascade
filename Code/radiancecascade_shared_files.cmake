@@ -15,4 +15,8 @@ set(FILES
     Include/RadianceCascade/Render/ProbeGrid.h
     Include/RadianceCascade/Render/Passes/CascadeRayMarchPass.h
     Include/RadianceCascade/Render/Passes/CascadeMergePass.h
+    Include/RadianceCascade/Render/Passes/CascadeClearPass.h
+    Include/RadianceCascade/Render/Passes/CascadeResolvePass.h
+    Include/RadianceCascade/Render/Passes/CascadeDebugPass.h
+    Include/RadianceCascade/Render/Passes/CascadePassUtils.h
 )

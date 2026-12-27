@@ -1,8 +1,12 @@
 {
     "Source": "CascadeDebug.azsl",
+    "DepthStencilState": {
+        "Depth": { "Enable": false }
+    },
     "ProgramSettings": {
         "EntryPoints": [
-            { "name": "MainCS", "type": "Compute" }
+            { "name": "MainVS", "type": "Vertex" },
+            { "name": "MainPS", "type": "Fragment" }
         ]
     }
 }

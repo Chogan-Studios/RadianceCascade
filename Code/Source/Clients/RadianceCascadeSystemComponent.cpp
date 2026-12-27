@@ -2,6 +2,9 @@
 #include <RadianceCascade/Render/CascadeFeatureProcessor.h>
 #include <RadianceCascade/Render/Passes/CascadeRayMarchPass.h>
 #include <RadianceCascade/Render/Passes/CascadeMergePass.h>
+#include <RadianceCascade/Render/Passes/CascadeClearPass.h>
+#include <RadianceCascade/Render/Passes/CascadeResolvePass.h>
+#include <RadianceCascade/Render/Passes/CascadeDebugPass.h>
 #include <Atom/RPI.Public/FeatureProcessorFactory.h>
 #include <Atom/RPI.Public/Pass/PassSystemInterface.h>
 #include <AzCore/Serialization/SerializeContext.h>
@@ -50,7 +53,10 @@ namespace RadianceCascade
         {
             passSystem->AddPassCreator(AZ::Name("CascadeRayMarchPass"), &CascadeRayMarchPass::Create);
             passSystem->AddPassCreator(AZ::Name("CascadeMergePass"), &CascadeMergePass::Create);
-            passSystem->LoadPassTemplateMappings("Passes/PassTemplates.azasset");
+            passSystem->AddPassCreator(AZ::Name("CascadeClearPass"), &CascadeClearPass::Create);
+            passSystem->AddPassCreator(AZ::Name("CascadeResolvePass"), &CascadeResolvePass::Create);
+            passSystem->AddPassCreator(AZ::Name("CascadeDebugPass"), &CascadeDebugPass::Create);
+            // Templates auto-load from Passes/RadianceCascade/AutoLoadPassTemplates.azasset (O3DE 25.05+)
         }
         
         AZ_Printf("RadianceCascade", "Traditional Radiance Cascades Gem activated.");

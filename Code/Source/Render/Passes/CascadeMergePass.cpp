@@ -23,7 +23,8 @@ namespace RadianceCascade
         if (!fp) return;
 
         uint32_t fineLevel = 0, coarseLevel = 1;
-        if (GetName().GetStringView().ends_with("8_4")) { fineLevel = 1; coarseLevel = 2; }
+        // Pass names are set in CascadeFeatureProcessor::AddRenderPasses()
+        if (GetName().GetStringView().ends_with("8to4")) { fineLevel = 1; coarseLevel = 2; }
 
         auto fineImage = fp->GetRadianceImage(fineLevel);
         if (fineImage) AttachImageToSlot(AZ::Name("FineRadiance"), fineImage);

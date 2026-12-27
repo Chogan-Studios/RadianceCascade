@@ -1,4 +1,5 @@
 #include <RadianceCascade/Render/CascadeFeatureProcessor.h>
+#include <Atom/RPI.Public/PipelinePassChanges.h>
 #include <Atom/RPI.Public/RenderPipeline.h>
 #include <Atom/RPI.Public/Scene.h>
 #include <Atom/RPI.Public/Image/ImageSystemInterface.h>
@@ -48,14 +49,7 @@ namespace RadianceCascade
         AllocateResources();
 
         AZ_Printf("RadianceCascade", "Feature Processor Enabled. Triggering pipeline rebuild.");
-
-        if (auto* scene = GetParentScene())
-        {
-            for (auto& pipeline : scene->GetRenderPipelines())
-            {
-                scene->TryApplyRenderPipelineChanges(pipeline.get());
-            }
-        }
+        MarkPipelinesForRebuild();
     }
 
     void CascadeFeatureProcessor::Disable()
@@ -66,12 +60,18 @@ namespace RadianceCascade
         m_probeGrid.reset();
 
         AZ_Printf("RadianceCascade", "Feature Processor Disabled. Triggering pipeline rebuild.");
+        MarkPipelinesForRebuild();
+    }
 
+    // TryApplyRenderPipelineChanges() is a no-op once the scene has modified a pipeline.
+    // Marking it rebuilds the pipeline next frame, which calls AddRenderPasses() again.
+    void CascadeFeatureProcessor::MarkPipelinesForRebuild()
+    {
         if (auto* scene = GetParentScene())
         {
             for (auto& pipeline : scene->GetRenderPipelines())
             {
-                scene->TryApplyRenderPipelineChanges(pipeline.get());
+                pipeline->MarkPipelinePassChanges(AZ::RPI::PipelinePassChanges::PipelineChangedByFeatureProcessor);
             }
         }
     }
@@ -119,47 +119,100 @@ namespace RadianceCascade
         auto* passSystem = AZ::RPI::PassSystemInterface::Get();
         if (!passSystem) return;
 
-        AZ::Name lastPass = AZ::Name("ForwardSubsurface");
+        // The passes read the resolved depth and draw the debug view over the final image, so skip
+        // pipelines without those (e.g. cubemap captures).
+        for (const char* required : { "DepthPrePass", "OpaquePass", "PostProcessPass" })
+        {
+            if (!renderPipeline->FindFirstPass(AZ::Name(required)))
+            {
+                AZ_Printf("RadianceCascade", "Skipping pipeline %s: it has no %s.", renderPipeline->GetId().GetCStr(), required);
+                return;
+            }
+        }
 
-        auto insertPass = [&](const char* templateName, const char* passName) -> bool
+        struct Connection
+        {
+            const char* m_slot;
+            const char* m_sourcePass;
+            const char* m_sourceSlot;
+        };
+
+        auto insertPass = [&](const char* templateName, const char* passName, const char* afterPass,
+                              std::initializer_list<Connection> connections)
         {
             AZ::Name name(passName);
             if (passSystem->FindFirstPass(AZ::RPI::PassFilter::CreateWithPassName(name, renderPipeline)))
-                return true; // Already inserted
+                return; // Already inserted
 
             AZ::RPI::PassRequest req;
             req.m_passName = name;
             req.m_templateName = templateName;
+            for (const Connection& connection : connections)
+            {
+                req.AddInputConnection(AZ::RPI::PassConnection{
+                    AZ::Name(connection.m_slot),
+                    AZ::RPI::PassAttachmentRef{ AZ::Name(connection.m_sourcePass), AZ::Name(connection.m_sourceSlot) } });
+            }
+
             auto pass = passSystem->CreatePassFromRequest(&req);
-            if (!pass) 
+            if (!pass)
             {
                 AZ_Error("RadianceCascade", false, "Failed to create pass: %s (Template: %s)", passName, templateName);
-                return false;
+                return;
             }
 
-            if (renderPipeline->AddPassAfter(pass, lastPass))
+            if (renderPipeline->AddPassAfter(pass, AZ::Name(afterPass)))
             {
-                AZ_Printf("RadianceCascade", "Successfully inserted pass: %s after %s", passName, lastPass.GetCStr());
-                lastPass = name;
-                return true;
+                AZ_Printf("RadianceCascade", "Successfully inserted pass: %s after %s", passName, afterPass);
             }
-            
-            AZ_Error("RadianceCascade", false, "Failed to insert pass %s after %s", passName, lastPass.GetCStr());
-            return false;
+            else
+            {
+                AZ_Error("RadianceCascade", false, "Failed to insert pass %s after %s", passName, afterPass);
+            }
         };
 
-        insertPass("ClearProbesPassTemplate_C0", "CascadeClear_C0");
-        insertPass("ClearProbesPassTemplate_C1", "CascadeClear_C1");
-        insertPass("ClearProbesPassTemplate_C2", "CascadeClear_C2");
-        
-        insertPass("CascadeRayMarchPassTemplate_C0", "CascadeRayMarch_C0");
-        insertPass("CascadeRayMarchPassTemplate_C1", "CascadeRayMarch_C1");
-        insertPass("CascadeRayMarchPassTemplate_C2", "CascadeRayMarch_C2");
+        // These are siblings of OpaquePass rather than children, which lets them connect to DepthPrePass.
+        // Clear, RayMarch and Merge passes attach the radiance images themselves in BuildInternal().
+        const Connection depth{ "DepthInput", "DepthPrePass", "Depth" };
 
-        insertPass("CascadeMergePassTemplate_8_4", "CascadeMerge_8to4");
-        insertPass("CascadeMergePassTemplate_16_8", "CascadeMerge_16to8");
-        
-        insertPass("CascadeResolvePassTemplate", "CascadeResolve");
+        insertPass("ClearProbesPassTemplate_C0", "CascadeClear_C0", "OpaquePass", {});
+        insertPass("ClearProbesPassTemplate_C1", "CascadeClear_C1", "CascadeClear_C0", {});
+        insertPass("ClearProbesPassTemplate_C2", "CascadeClear_C2", "CascadeClear_C1", {});
+
+        insertPass("CascadeRayMarchPassTemplate_C0", "CascadeRayMarch_C0", "CascadeClear_C2", { depth });
+        insertPass("CascadeRayMarchPassTemplate_C1", "CascadeRayMarch_C1", "CascadeRayMarch_C0", { depth });
+        insertPass("CascadeRayMarchPassTemplate_C2", "CascadeRayMarch_C2", "CascadeRayMarch_C1", { depth });
+
+        insertPass("CascadeMergePassTemplate_8_4", "CascadeMerge_8to4", "CascadeRayMarch_C2", {});
+        insertPass("CascadeMergePassTemplate_16_8", "CascadeMerge_16to8", "CascadeMerge_8to4", {});
+
+        insertPass("CascadeResolvePassTemplate", "CascadeResolve", "CascadeMerge_16to8", {
+            { "Cascade0", "CascadeMerge_16to8", "FineRadiance" },
+            { "Cascade1", "CascadeMerge_8to4", "FineRadiance" },
+            depth });
+
+        insertPass("CascadeDebugPassTemplate", "CascadeDebug", "PostProcessPass", {
+            { "Cascade0", "CascadeMerge_16to8", "FineRadiance" },
+            { "Cascade1", "CascadeMerge_8to4", "FineRadiance" },
+            { "Cascade2", "CascadeRayMarch_C2", "Output" },
+            { "ResolvedGI", "CascadeResolve", "Output" },
+            depth,
+            { "ColorInputOutput", "PostProcessPass", "Output" } });
+    }
+
+    AZ::Vector3 CascadeFeatureProcessor::GetGridOrigin(const AZ::Vector3& cameraPosition) const
+    {
+        const float spacing = GetProbeSpacing();
+        const float halfExtent = 0.5f * m_levels[0].m_probeGridSize * spacing;
+        return AZ::Vector3(
+            AZStd::floor(cameraPosition.GetX() / spacing) * spacing - halfExtent,
+            AZStd::floor(cameraPosition.GetY() / spacing) * spacing - halfExtent,
+            r_rc_gridHeight);
+    }
+
+    float CascadeFeatureProcessor::GetProbeSpacing() const
+    {
+        return AZStd::max(static_cast<float>(r_rc_probeSpacing), 0.01f);
     }
 
     const CascadeLevel& CascadeFeatureProcessor::GetLevel(uint32_t i) const { return m_levels[i]; }

@@ -1,6 +1,5 @@
 #include <RadianceCascade/Render/Passes/CascadeRayMarchPass.h>
-#include <RadianceCascade/Render/CascadeFeatureProcessor.h>
-#include <Atom/RPI.Public/Scene.h>
+#include <RadianceCascade/Render/Passes/CascadePassUtils.h>
 
 namespace RadianceCascade
 {
@@ -16,19 +15,12 @@ namespace RadianceCascade
     void CascadeRayMarchPass::BuildInternal()
     {
         ComputePass::BuildInternal();
+        AttachRadianceImage(*this, "Output", GetCascadeLevelFromPassName(*this));
+    }
 
-        auto* scene = GetScene();
-        if (!scene) return;
-        auto* fp = scene->GetFeatureProcessor<CascadeFeatureProcessor>();
-        if (!fp) return;
-
-        // Attach the FP's radiance textures to this pass's slots
-        uint32_t level = 0;
-        if (GetName().GetStringView().ends_with("C1")) level = 1;
-        else if (GetName().GetStringView().ends_with("C2")) level = 2;
-
-        auto radianceImage = fp->GetRadianceImage(level);
-        if (radianceImage)
-            AttachImageToSlot(AZ::Name("Output"), radianceImage);
+    void CascadeRayMarchPass::CompileResources(const AZ::RHI::FrameGraphCompileContext& context)
+    {
+        if (m_shaderResourceGroup) SetCascadeConstants(*this, *m_shaderResourceGroup);
+        ComputePass::CompileResources(context);
     }
 }
